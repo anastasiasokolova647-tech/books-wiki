@@ -2,6 +2,7 @@ import { readdir, readFile, writeFile, mkdir } from "node:fs/promises"
 import { join, relative } from "node:path"
 import { fileURLToPath } from "node:url"
 import { parse } from "yaml"
+import { populateScripture } from "./bible-scripture.mjs"
 import { slugifyFilePath } from "@quartz-community/utils"
 
 const names = {
@@ -150,7 +151,7 @@ export function combine(rows) {
     .map(({ epigraphs, ...row }) => row)
     .sort((a, b) => a.title.localeCompare(b.title, "uk"))
 }
-export async function build(root = "content", output = "public") {
+export async function build(root = "content", output = "public", includeScripture = false) {
   const published = JSON.parse(await readFile(join(output, "static/contentIndex.json"), "utf8"))
   const files = []
   const books = new Set()
@@ -194,6 +195,7 @@ export async function build(root = "content", output = "public") {
     sourceCards: rows.length,
     works: combine(rows),
   }
+  if (includeScripture) await populateScripture(result.works, names)
   await mkdir(join(output, "static/bible-search"), { recursive: true })
   await writeFile(
     join(output, "static/bible-search/index.json"),
@@ -203,4 +205,4 @@ export async function build(root = "content", output = "public") {
   return result
 }
 if (process.argv[1] === fileURLToPath(import.meta.url))
-  await build(process.argv[2], process.argv[3])
+  await build(process.argv[2], process.argv[3], true)

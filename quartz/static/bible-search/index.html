@@ -95,6 +95,11 @@
         >
       </p>
       <div id="results"></div>
+      <small>
+        Переклад Івана Огієнка. Цифровий текст:
+        <a href="https://github.com/scrollmapper/bible_databases">UkrOgienko</a> ·
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+      </small>
     </main>
     <script type="module">
       import { matches } from "./search.mjs"
@@ -124,9 +129,11 @@
           link.textContent = r.title
           meta.textContent = r.book
           // Display only a scripture quotation, never commentary from the epigraph.
-          const primary = r.references[0]
+          const primary = r.primaryReference || r.references[0]
           const quote = r.epigraph.match(/^\s*«([^»]+)»\s*[—–-]/m)
-          if (quote && primary) {
+          if (r.scripture) {
+            p.textContent = r.scripture
+          } else if (quote && primary) {
             p.textContent = "«" + quote[1] + "»"
           } else if (primary) {
             const a = document.createElement("a")

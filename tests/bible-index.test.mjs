@@ -97,6 +97,7 @@ test("built index contains unique works and only published slugs", async () => {
     assert.ok(published[row.slug])
     for (const slug of row.aliases) assert.ok(published[slug])
     assert.ok(row.references.length)
+    assert.ok(row.scripture?.trim(), `Missing scripture: ${row.title}`)
     for (const r of row.references)
       assert.match(r.url, /^https:\/\/www.bible.com\/uk\/bible\/186\//)
   }
