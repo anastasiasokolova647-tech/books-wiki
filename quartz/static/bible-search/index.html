@@ -95,31 +95,48 @@
         book = document.getElementById("book"),
         results = document.getElementById("results"),
         status = document.getElementById("status")
+      const workUrl = (slug) =>
+        new URL("../../" + slug.split("/").map(encodeURIComponent).join("/"), location.href).href
       let rows = []
       function render() {
         const found = rows.filter((r) => matches(r, q.value, book.value))
         results.replaceChildren()
         status.textContent = `Результатів пошуку: ${found.length}. Із біблійними паралелями у вибраній книжці: ${rows.filter((r) => !book.value || r.book === book.value).length}; у всьому покажчику: ${rows.length}.`
+        if (!found.length) {
+          const empty = document.createElement("p")
+          empty.textContent = "Немає збігів для цього запиту або книжки."
+          results.append(empty)
+        }
         for (const r of found) {
           const card = document.createElement("article"),
             link = document.createElement("a"),
             meta = document.createElement("small"),
             p = document.createElement("p"),
             refs = document.createElement("p")
-          link.href = new URL(
-            "../../" + r.slug.split("/").map(encodeURIComponent).join("/"),
-            location.href,
-          ).href
+          link.href = workUrl(r.slug)
           link.textContent = r.title
           meta.textContent = r.book
           p.textContent = r.epigraph
           for (const ref of r.references) {
+            if (refs.childNodes.length) refs.append(document.createTextNode(" · "))
             const a = document.createElement("a")
             a.href = ref.url
             a.textContent = ref.label
-            refs.append(a, document.createTextNode(" · "))
+            refs.append(a)
           }
           card.append(link, meta, p, refs)
+          if (r.aliases?.length) {
+            const versions = document.createElement("p")
+            for (const slug of r.aliases) {
+              const a = document.createElement("a")
+              const section = slug.split("/").at(-2)
+              const label = { уривки: "Уривок", напівготові: "Напівготова версія" }[section]
+              a.href = workUrl(slug)
+              a.textContent = label ?? "Інша сторінка твору"
+              versions.append(a, document.createTextNode(" "))
+            }
+            card.append(versions)
+          }
           results.append(card)
         }
       }
@@ -132,9 +149,8 @@
         })
         .then((data) => {
           rows = data.works
-          for (const name of [...new Set(rows.map((r) => r.book))].sort((a, b) =>
-            a.localeCompare(b, "uk"),
-          )) {
+          for (const name of data.books ??
+            [...new Set(rows.map((r) => r.book))].sort((a, b) => a.localeCompare(b, "uk"))) {
             const o = document.createElement("option")
             o.value = name
             o.textContent = name

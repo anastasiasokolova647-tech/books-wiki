@@ -119,38 +119,41 @@ export function references(block) {
   }
   return [...found.values()]
 }
-export function workKey(book, title) {
-  return (
-    book +
-    "/" +
-    title
-      .normalize("NFC")
-      .toLocaleLowerCase("uk")
-      .replace(/^\d+\.?\s*/, "")
-      .replace(/[«»“”".,!?]+/g, "")
-      .replace(/\s+/g, " ")
-      .trim()
-  )
+const collections = ["Поезія присутності", "Коли шукаєш відповідь (проза))"]
+const bookName = (directory) => directory.replace(/^\d+\s+/, "")
+
+function workKey(row) {
+  // Mirrors keep the filename across folders such as «Готові» and «Уривки».
+  return row.book + "/" + row.slug.split("/").at(-1).normalize("NFC")
 }
 export function combine(rows) {
   const map = new Map()
   for (const row of rows) {
-    const key = workKey(row.book, row.title),
+    const key = workKey(row),
       old = map.get(key)
     if (!old) {
-      map.set(key, { ...row, aliases: [] })
+      map.set(key, {
+        ...row,
+        references: [...row.references],
+        aliases: [],
+        epigraphs: new Set([row.epigraph]),
+      })
       continue
     }
     old.aliases.push(row.slug)
     for (const ref of row.references)
       if (!old.references.some((r) => r.url === ref.url)) old.references.push(ref)
-    if (row.epigraph !== old.epigraph) old.epigraph += "\n" + row.epigraph
+    if (!old.epigraphs.has(row.epigraph)) old.epigraph += "\n" + row.epigraph
+    old.epigraphs.add(row.epigraph)
   }
-  return [...map.values()].sort((a, b) => a.title.localeCompare(b.title, "uk"))
+  return [...map.values()]
+    .map(({ epigraphs, ...row }) => row)
+    .sort((a, b) => a.title.localeCompare(b.title, "uk"))
 }
 export async function build(root = "content", output = "public") {
   const published = JSON.parse(await readFile(join(output, "static/contentIndex.json"), "utf8"))
   const files = []
+  const books = new Set()
   async function walk(dir) {
     for (const e of await readdir(dir, { withFileTypes: true })) {
       const p = join(dir, e.name)
@@ -163,28 +166,30 @@ export async function build(root = "content", output = "public") {
   for (const file of files.sort()) {
     const rel = relative(root, file).replaceAll("\\", "/"),
       parts = rel.split("/")
-    if (!["Поезія присутності", "Коли шукаєш відповідь (проза))"].includes(parts[0])) continue
+    if (!collections.includes(parts[0]) || parts.length < 3) continue
+    const book = bookName(parts[1])
+    const slug = slugifyFilePath(rel)
+    if (!Object.hasOwn(published, slug)) continue
+    books.add(book)
     const text = await readFile(file, "utf8"),
       block = epigraphBlock(text)
     if (!block) continue
     const front = text.match(/^---\r?\n([\s\S]*?)\r?\n---/),
       meta = front ? parse(front[1]) || {} : {}
     if (meta.draft || meta.publish === false || meta.unlisted || meta.password) continue
-    const slug = slugifyFilePath(rel)
-    // This also excludes ignored/private content and follows the site's actual publication result.
-    if (!Object.hasOwn(published, slug)) continue
     const refs = references(block)
     if (!refs.length) throw Error(`No recognized Bible references: ${rel}`)
     rows.push({
       slug,
       title: published[slug].title || meta.title || parts.at(-1).slice(0, -3),
-      book: parts[1].replace(/^\d+\s+/, ""),
+      book,
       epigraph: block.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1"),
       references: refs,
     })
   }
   const result = {
-    version: 1,
+    version: 2,
+    books: [...books].sort((a, b) => a.localeCompare(b, "uk")),
     translation: "Іван Огієнко, 1962 (UBIO)",
     sourceCards: rows.length,
     works: combine(rows),
