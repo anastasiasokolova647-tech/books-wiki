@@ -5,6 +5,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { epigraphBlock, references, combine, build } from "../scripts/build-bible-index.mjs"
 import { matches } from "../quartz/static/bible-search/search.mjs"
+import { populateScripture } from "../scripts/bible-scripture.mjs"
 import { slugifyFilePath } from "@quartz-community/utils"
 const text =
   "> **Біблійний епіграф**\n> [Івана 11:33–36](https://www.bible.com/uk/bible/186/JHN.11.33-36.UBIO)\n> Дотичні місця: 1 Івана 3:1; Римлян 12:15\n\n# Емоція\nсекрет"
@@ -119,4 +120,15 @@ test("reviewed epigraphs cannot silently disappear from Markdown", async () => {
       }
     }
   }
+})
+
+test("Ohienko accented Psalm 90:4 passes numbering validation", async () => {
+  const names = { Псалом: "PSA", Івана: "JHN" }
+  const data = { books: [
+    { name: "Psalms", chapters: [{ chapter: 90, verses: [{ verse: 4, text: "Він перо́м Своїм вкриє тебе, і під кри́льми Його заховаєшся ти!" }] }] },
+    { name: "John", chapters: [{ chapter: 11, verses: [{ verse: 35, text: "I заплакав Ісус." }] }] },
+  ] }
+  const rows = [{ references: [{ url: "https://www.bible.com/uk/bible/186/PSA.90.4.UBIO" }] }]
+  await populateScripture(rows, names, data)
+  assert.match(rows[0].scripture, /крильми/)
 })
