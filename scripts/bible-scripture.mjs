@@ -46,7 +46,7 @@ export async function populateScripture(rows, names, data) {
   const tears = lookup("JHN", 11, 35)
   if (!tears || !/сльози|заплакав/i.test(tears)) throw Error("Unexpected John 11:35 source: " + JSON.stringify(data.books.map((b) => b.name)))
   // Detect whether this source numbers Psalm 90 as 90 or 91.
-  const wing = (n) => /крил|криль/i.test(lookup("PSA", n, 4) || "")
+  const wing = (n) => /крил|криль/i.test(clean(lookup("PSA", n, 4) || ""))
   const hebrew = !wing(90) && wing(91)
   if (!wing(90) && !hebrew) throw Error("Cannot establish Psalm numbering")
   for (const row of rows) {
