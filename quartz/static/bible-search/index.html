@@ -49,6 +49,11 @@
       article a {
         font-weight: bold;
       }
+      .scripture {
+        font: 1.25rem/1.65 Georgia, serif;
+        margin: 16px 0;
+        white-space: pre-line;
+      }
       small {
         display: block;
         color: #d8cfc7;
@@ -116,7 +121,18 @@
           link.href = workUrl(r.slug)
           link.textContent = r.title
           meta.textContent = r.book
-          p.textContent = r.epigraph
+          // Display only a scripture quotation, never commentary from the epigraph.
+          const primary = r.references[0]
+          const quote = r.epigraph.match(/^\s*«([^»]+)»\s*[—–-]/m)
+          if (quote && primary) {
+            p.textContent = "«" + quote[1] + "»"
+          } else if (primary) {
+            const a = document.createElement("a")
+            a.href = primary.url
+            a.textContent = primary.label
+            p.append(a)
+          }
+          p.className = "scripture"
           for (const ref of r.references) {
             if (refs.childNodes.length) refs.append(document.createTextNode(" · "))
             const a = document.createElement("a")
