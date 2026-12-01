@@ -124,11 +124,63 @@ test("reviewed epigraphs cannot silently disappear from Markdown", async () => {
 
 test("Ohienko accented Psalm 90:4 passes numbering validation", async () => {
   const names = { Псалом: "PSA", Івана: "JHN" }
-  const data = { books: [
-    { name: "Psalms", chapters: [{ chapter: 90, verses: [{ verse: 4, text: "Він перо́м Своїм вкриє тебе, і під кри́льми Його заховаєшся ти!" }] }] },
-    { name: "John", chapters: [{ chapter: 11, verses: [{ verse: 35, text: "I заплакав Ісус." }] }] },
-  ] }
+  const data = {
+    books: [
+      {
+        name: "Psalms",
+        chapters: [
+          {
+            chapter: 90,
+            verses: [
+              { verse: 4, text: "Він перо́м Своїм вкриє тебе, і під кри́льми Його заховаєшся ти!" },
+            ],
+          },
+        ],
+      },
+      {
+        name: "John",
+        chapters: [{ chapter: 11, verses: [{ verse: 35, text: "I заплакав Ісус." }] }],
+      },
+    ],
+  }
   const rows = [{ references: [{ url: "https://www.bible.com/uk/bible/186/PSA.90.4.UBIO" }] }]
   await populateScripture(rows, names, data)
   assert.match(rows[0].scripture, /крильми/)
+})
+
+function scriptureFixture() {
+  return {
+    books: [
+      {
+        name: "Psalms",
+        chapters: [
+          { chapter: 90, verses: [{ verse: 4, text: "І під кри́льми Його заховаєшся ти!" }] },
+        ],
+      },
+      {
+        name: "John",
+        chapters: [{ chapter: 11, verses: [{ verse: 35, text: "I заплакав Ісус." }] }],
+      },
+    ],
+  }
+}
+
+test("scripture lookup accepts reordered, partial, and empty alias maps", async () => {
+  for (const names of [{ Івана: "JHN", Псалом: "PSA" }, { Івана: "JHN" }, {}]) {
+    const rows = [{ references: [{ url: "https://www.bible.com/uk/bible/186/JHN.11.35.UBIO" }] }]
+    await populateScripture(rows, names, scriptureFixture())
+    assert.equal(rows[0].scripture, "І заплакав Ісус.")
+  }
+})
+
+test("scripture validation still rejects a missing John 11:35 anchor", async () => {
+  const data = scriptureFixture()
+  data.books = data.books.filter((book) => book.name !== "John")
+  await assert.rejects(populateScripture([], {}, data), /Unexpected John 11:35 source/)
+})
+
+test("scripture validation still rejects unknown Psalm numbering", async () => {
+  const data = scriptureFixture()
+  data.books.find((book) => book.name === "Psalms").chapters = []
+  await assert.rejects(populateScripture([], {}, data), /Cannot establish Psalm numbering/)
 })

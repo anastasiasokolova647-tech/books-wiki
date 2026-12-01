@@ -24,7 +24,12 @@ export function matches(row, query, book = "") {
     if (first) return false
   }
   const text = normalize(
-    [row.title, row.book, row.scripture || row.epigraph, ...row.references.map((r) => r.label)].join(" "),
+    [
+      row.title,
+      row.book,
+      row.scripture || row.epigraph,
+      ...row.references.map((r) => r.label),
+    ].join(" "),
   )
   return q
     .split(" ")
