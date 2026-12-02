@@ -1,8 +1,8 @@
 const gestures = [
   ['closer', 'Сядь ближче', 'closer-linen'],
-  ['hand', 'Дай руку', 'hand-reach'],
+  ['hand', 'Дай руку', 'resting-hand'],
   ['hug', 'Обійми', 'new-embrace'],
-  ['silence', 'Просто мовчи поруч', 'quiet-shore'],
+  ['silence', 'Просто мовчи поруч', 'quiet-company'],
   ['space', 'Побудь поруч без дотику', 'stargazing']
 ];
 
