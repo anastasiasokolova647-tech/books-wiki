@@ -1,0 +1,72 @@
+body:has(.tea-presence) { background: #101b2b !important; }
+#root > main.tea-presence {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: none;
+  min-height: 100svh;
+  box-sizing: border-box;
+  padding: 64px 16px 22px;
+  margin: 0;
+  background: #101b2b;
+  color: #e5e8ee;
+}
+.tea-presence-frame {
+  position: relative;
+  width: min(100%, 620px);
+  overflow: hidden;
+  border-radius: 22px;
+  background: #152237;
+  aspect-ratio: 1;
+}
+.tea-presence-frame img, .tea-presence-frame video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tea-presence-frame::after {
+  content: "";
+  position: absolute;
+  inset: 55% 0 0;
+  background: linear-gradient(transparent, #101b2bd9);
+  pointer-events: none;
+}
+.tea-presence-frame h1 {
+  position: absolute;
+  z-index: 1;
+  bottom: 5%;
+  width: 100%;
+  margin: 0;
+  color: #ede9e3;
+  text-align: center;
+  font: 400 clamp(32px, 7vw, 52px) / 1.1 Georgia, serif;
+  text-shadow: 0 2px 12px #101b2b;
+}
+.tea-presence-gestures, .tea-presence-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  width: min(100%, 620px);
+}
+.tea-presence button {
+  max-width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 7px 12px;
+  border: 1px solid #53647d;
+  border-radius: 20px;
+  color: #e0e5ee;
+  background: #1b2b41;
+  font: 15px / 1.35 system-ui, sans-serif;
+}
+.tea-presence-navigation button { background: #132137; }
+.tea-presence button:hover, .tea-presence button[aria-pressed="true"] { background: #344760; }
+.tea-presence button:focus-visible { outline: 2px solid #c0cfde; outline-offset: 2px; }
+@media (min-width: 780px) and (min-height: 700px) {
+  .tea-presence-frame { width: min(620px, calc(100svh - 205px)); }
+}
