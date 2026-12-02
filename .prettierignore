@@ -9,3 +9,7 @@ static/stabilizer/**
 quartz/static/reader-guide/index.html
 quartz/static/walk/index.html
 quartz/static/walk/tviy-ray-preview.html
+
+# Standalone interface tour assets
+quartz/static/tea-tour.js
+quartz/static/tea-tour.css
