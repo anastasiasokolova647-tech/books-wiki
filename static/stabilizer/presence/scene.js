@@ -1,9 +1,9 @@
 const gestures = [
   ['closer', 'Сядь ближче', 'closer'],
-  ['hand', 'Дай руку', 'together'],
-  ['hug', 'Обійми', 'hug'],
-  ['silence', 'Просто мовчи поруч', 'together'],
-  ['space', 'Побудь поруч без дотику', 'space']
+  ['hand', 'Дай руку', 'hand-reach'],
+  ['hug', 'Обійми', 'moon-hug'],
+  ['silence', 'Просто мовчи поруч', 'quiet-shore'],
+  ['space', 'Побудь поруч без дотику', 'room-to-sit']
 ];
 
 export function createPresenceScene(React, { jsx, jsxs }) {
