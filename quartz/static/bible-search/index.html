@@ -113,6 +113,7 @@
         coverage = {}
       function render() {
         const found = rows.filter((r) => matches(r, q.value, book.value))
+        const referenceCount = found.reduce((sum, work) => sum + work.references.length, 0)
         results.replaceChildren()
         const indexed = rows.filter((r) => !book.value || r.book === book.value).length
         const count = book.value ? coverage[book.value] : null
@@ -120,7 +121,7 @@
           ? ` У книжці: ${count.candidateWorks} кандидатів (попередній підрахунок); прочитано ${count.reviewed}, з них без встановлених паралелей ${count.withoutParallel}.`
           : ""
         status.textContent =
-          `Результатів пошуку: ${found.length}. Творів із паралелями у покажчику для цього вибору: ${indexed}.` +
+          `Результатів пошуку: ${found.length}. Біблійних посилань у результатах: ${referenceCount}. Творів із паралелями у покажчику для цього вибору: ${indexed}.` +
           review
         if (!found.length) {
           const empty = document.createElement("p")
