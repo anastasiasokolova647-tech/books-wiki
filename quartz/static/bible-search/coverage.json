@@ -1,0 +1,101 @@
+{
+  "Крила надії": {
+    "candidateWorks": 232,
+    "priorReviewed": 29,
+    "newReviewed": 11,
+    "reviewed": 40,
+    "withParallel": 34,
+    "withoutParallel": 6,
+    "pendingCandidates": 192,
+    "skipped": 0,
+    "mirrorFiles": 20
+  },
+  "Світло в серці": {
+    "candidateWorks": 22,
+    "priorReviewed": 22,
+    "newReviewed": 0,
+    "reviewed": 22,
+    "withParallel": 11,
+    "withoutParallel": 11,
+    "pendingCandidates": 0,
+    "skipped": 0,
+    "mirrorFiles": 0
+  },
+  "Твій рай": {
+    "candidateWorks": 147,
+    "priorReviewed": 0,
+    "newReviewed": 0,
+    "reviewed": 0,
+    "withParallel": 0,
+    "withoutParallel": 0,
+    "pendingCandidates": 147,
+    "skipped": 0,
+    "mirrorFiles": 0
+  },
+  "Всесвіт у Всесвіті": {
+    "candidateWorks": 8,
+    "priorReviewed": 0,
+    "newReviewed": 0,
+    "reviewed": 0,
+    "withParallel": 0,
+    "withoutParallel": 0,
+    "pendingCandidates": 8,
+    "skipped": 0,
+    "mirrorFiles": 0
+  },
+  "Дівчинка-веселка": {
+    "candidateWorks": 116,
+    "priorReviewed": 6,
+    "newReviewed": 0,
+    "reviewed": 6,
+    "withParallel": 6,
+    "withoutParallel": 0,
+    "pendingCandidates": 110,
+    "skipped": 2,
+    "mirrorFiles": 115
+  },
+  "Країна вільних людей": {
+    "candidateWorks": 45,
+    "priorReviewed": 0,
+    "newReviewed": 0,
+    "reviewed": 0,
+    "withParallel": 0,
+    "withoutParallel": 0,
+    "pendingCandidates": 45,
+    "skipped": 0,
+    "mirrorFiles": 0
+  },
+  "Крізь ніч": {
+    "candidateWorks": 92,
+    "priorReviewed": 9,
+    "newReviewed": 0,
+    "reviewed": 9,
+    "withParallel": 9,
+    "withoutParallel": 0,
+    "pendingCandidates": 83,
+    "skipped": 0,
+    "mirrorFiles": 0
+  },
+  "Ліхтар": {
+    "candidateWorks": 104,
+    "priorReviewed": 102,
+    "newReviewed": 0,
+    "reviewed": 102,
+    "withParallel": 50,
+    "withoutParallel": 52,
+    "pendingCandidates": 2,
+    "skipped": 1,
+    "mirrorFiles": 0
+  },
+  "Сад що слухає": {
+    "candidateWorks": 43,
+    "priorReviewed": 0,
+    "newReviewed": 0,
+    "reviewed": 0,
+    "withParallel": 0,
+    "withoutParallel": 0,
+    "pendingCandidates": 43,
+    "skipped": 0,
+    "mirrorFiles": 0
+  }
+}

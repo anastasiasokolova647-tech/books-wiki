@@ -109,11 +109,19 @@
         status = document.getElementById("status")
       const workUrl = (slug) =>
         new URL("../../" + slug.split("/").map(encodeURIComponent).join("/"), location.href).href
-      let rows = []
+      let rows = [],
+        coverage = {}
       function render() {
         const found = rows.filter((r) => matches(r, q.value, book.value))
         results.replaceChildren()
-        status.textContent = `Результатів пошуку: ${found.length}. Із біблійними паралелями у вибраній книжці: ${rows.filter((r) => !book.value || r.book === book.value).length}; у всьому покажчику: ${rows.length}.`
+        const indexed = rows.filter((r) => !book.value || r.book === book.value).length
+        const count = book.value ? coverage[book.value] : null
+        const review = count
+          ? ` У книжці: ${count.candidateWorks} кандидатів (попередній підрахунок); прочитано ${count.reviewed}, з них без встановлених паралелей ${count.withoutParallel}.`
+          : ""
+        status.textContent =
+          `Результатів пошуку: ${found.length}. Творів із паралелями у покажчику для цього вибору: ${indexed}.` +
+          review
         if (!found.length) {
           const empty = document.createElement("p")
           empty.textContent = "Немає збігів для цього запиту або книжки."
@@ -167,6 +175,13 @@
       }
       q.addEventListener("input", render)
       book.addEventListener("change", render)
+      fetch("./coverage.json", { cache: "no-cache" })
+        .then((r) => (r.ok ? r.json() : {}))
+        .then((data) => {
+          coverage = data
+          if (rows.length) render()
+        })
+        .catch(() => {})
       fetch("./index.json", { cache: "no-cache" })
         .then((r) => {
           if (!r.ok) throw Error("index")
