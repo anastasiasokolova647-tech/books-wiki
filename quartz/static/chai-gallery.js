@@ -59,7 +59,7 @@
       : "linear-gradient(rgba(6,10,18,.24),rgba(6,10,18,.44))"
     document.body.style.setProperty(
       "background",
-      `${overlay}, url("${ROOT}${file}") center center / cover fixed no-repeat`,
+      `${overlay}, url("${ROOT}${file}") center center / cover ${matchMedia("(max-width: 800px)").matches ? "scroll" : "fixed"} no-repeat`,
       "important",
     )
     document.documentElement.setAttribute("data-chai-gallery", "active")
@@ -115,6 +115,9 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount)
   else mount()
   document.addEventListener("nav", mount)
-  setInterval(apply, 60000)
+  setInterval(() => {
+    if (auto && !document.hidden) apply()
+  }, 60000)
+  window.matchMedia("(max-width: 800px)").addEventListener("change", apply)
   apply()
 })()
