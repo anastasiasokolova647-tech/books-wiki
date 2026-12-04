@@ -79,7 +79,7 @@ jobs:
           if (failures.length) process.exitCode = 1;
           EOF
           node audit.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: mobile-audit-${{ matrix.browser }}
