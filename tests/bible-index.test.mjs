@@ -177,7 +177,7 @@ test("scripture lookup accepts reordered, partial, and empty alias maps", async 
   for (const names of [{ Івана: "JHN", Псалом: "PSA" }, { Івана: "JHN" }, {}]) {
     const rows = [{ references: [{ url: "https://www.bible.com/uk/bible/186/JHN.11.35.UBIO" }] }]
     await populateScripture(rows, names, scriptureFixture())
-    assert.equal(rows[0].scripture, "І заплакав Ісус.")
+    assert.equal(rows[0].scripture, "І закапали сльози Ісусові...")
   }
 })
 

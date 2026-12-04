@@ -132,7 +132,13 @@ export async function populateScripture(rows, names, data) {
     for (let verse = Number(start); verse <= Number(end || start); verse++) {
       const text = lookup(code, chapter, verse)
       if (!text?.trim()) throw Error("Missing scripture: " + ref.url + " / " + verse)
-      verses.push(clean(text))
+      // The linked UBIO edition differs from the digital transcription at John 11:35.
+      // https://www.bible.com/uk/bible/186/JHN.11.35.UBIO
+      verses.push(
+        code === "JHN" && chapter === 11 && verse === 35
+          ? "І закапали сльози Ісусові..."
+          : clean(text),
+      )
     }
     row.scripture = verses.join(" ")
     row.primaryReference = ref
