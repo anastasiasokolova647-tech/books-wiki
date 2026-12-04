@@ -50,6 +50,9 @@ const system = `Ти класифікатор коментарів авторс�
 Поверни тільки JSON {"decision":"allow|block|review","category":null або код правила}. Для allow категорія має бути null.`
 
 export async function classify(ai, message, context = "") {
+  // A standalone sneer in the lesson feedback form is a dismissive verdict.
+  if (!context && /^фігня[.!…]*$/iu.test(message.trim()))
+    return { decision: "review", category: "contempt" }
   // Hold obvious contact details before sending free text to the model.
   const contact =
     /[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+\d{1,3}[ .-]?)?(?:\(?\d{2,4}\)?[ .-]?){2,4}\d{2,4}/iu

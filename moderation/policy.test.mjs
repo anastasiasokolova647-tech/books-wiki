@@ -144,3 +144,12 @@ test("server keeps blocked, ambiguous and failed decisions private; admin can re
   assert.ok(!records.has(id))
   assert.equal((await worker.fetch(request(), {})).status, 503)
 })
+
+test("holds the standalone dismissive feedback without screening out the word in personal stories", async () => {
+  assert.deepEqual(await classify(undefined, "Фігня!"), {
+    decision: "review",
+    category: "contempt",
+  })
+  const ai = { run: async () => ({ response: { decision: "allow", category: null } }) }
+  assert.equal((await classify(ai, "Вони назвали мої почуття словом «фігня»")).decision, "allow")
+})
