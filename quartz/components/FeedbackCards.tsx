@@ -8,7 +8,7 @@ const FeedbackCards: QuartzComponentConstructor = () => {
   Component.afterDOMLoaded = `
 const TEA_FEEDBACK_BASE = ${JSON.stringify(process.env.TEA_FEEDBACK_BASE || "")}
 const teaRules = location.hostname.endsWith(".github.io") ? "/books-wiki/rules/" : "/rules/"
-const teaNotice = "<p class='tea-feedback-privacy'>Враження проходять автоматичну перевірку й залишаються приватними. <a href='" + teaRules + "'>Тут бережуть одне одного</a>.</p>"
+const teaNotice = "<p class='tea-feedback-privacy'>Текст відповіді автоматично перевіряє Cloudflare Workers AI. Відповіді не публікуються. Не додавайте приватних даних. <a href='" + teaRules + "'>Тут бережуть одне одного</a>.</p>"
 
 function teaPageTitle() {
   return (

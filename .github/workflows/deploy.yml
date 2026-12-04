@@ -57,7 +57,7 @@ jobs:
 
       - name: Build Quartz
         env:
-          TEA_FEEDBACK_BASE: ${{ vars.TEA_FEEDBACK_BASE }}
+          TEA_FEEDBACK_BASE: ${{ vars.TEA_FEEDBACK_BASE || 'https://v5.quartz-b07.pages.dev' }}
         run: npx quartz build
 
       - name: Build and test Bible index
