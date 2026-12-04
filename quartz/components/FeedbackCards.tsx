@@ -93,6 +93,7 @@ function teaVideoFeedbackCard() {
           "<button type='button' data-feedback-prompt='Із собою я забираю…'>Із собою я забираю…</button>" +
         "</div>" +
       "</details>" +
+      "<label class='tea-feedback-field'><span>Як до вас звертатися?</span><input name='name' required maxlength='60' placeholder='Ім’я або псевдонім' autocomplete='nickname'></label>" +
       teaNotice +
       teaFeedbackActions() +
     "</form>"
@@ -128,6 +129,7 @@ function teaCardFeedback() {
         "<span>Кому б ви порадили «Чай опівночі»?</span>" +
         "<textarea name='recommend' rows='3' placeholder='Людині, яка…'></textarea>" +
       "</label>" +
+      "<label class='tea-feedback-field'><span>Як до вас звертатися?</span><input name='name' required maxlength='60' placeholder='Ім’я або псевдонім' autocomplete='nickname'></label>" +
       teaNotice +
       teaFeedbackActions() +
     "</form>"
@@ -199,6 +201,12 @@ function teaBindFeedbackCard(card) {
         .map((field, index) => [field, answers[index]]),
     )
 
+    payload.name = String(data.get("name") || "").trim()
+    if (!payload.name) {
+      if (status) status.textContent = "Напишіть, будь ласка, ім’я або псевдонім."
+      return
+    }
+
     if (submit) {
       submit.disabled = true
       submit.textContent = "Надсилаю…"
@@ -217,7 +225,7 @@ function teaBindFeedbackCard(card) {
       if (response.ok && result.status === "accepted") {
         teaFinishFeedback(card)
       } else if (response.ok && result.status === "withheld") {
-        if (status) status.textContent = "Відповідь не передано. Правила простору — над кнопкою."
+        if (status) status.textContent = "Відповідь отримано для перевірки. Дякуємо!"
       } else {
         throw new Error()
       }
