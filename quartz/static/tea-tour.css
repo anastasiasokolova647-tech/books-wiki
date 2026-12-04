@@ -204,3 +204,21 @@
     max-height: 40dvh !important;
   }
 }
+
+@media (max-width: 800px) {
+  html {
+    overflow-x: clip;
+  }
+}
+
+@media (max-width: 320px) {
+  .left.sidebar .explorer-content {
+    max-width: calc(100vw - 1.5rem);
+  }
+  .left.sidebar .folder-container > div,
+  .left.sidebar .folder-button,
+  .left.sidebar .folder-title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}

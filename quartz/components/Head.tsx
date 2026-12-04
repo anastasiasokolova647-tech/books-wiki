@@ -18,6 +18,9 @@ export default (() => {
       (fileData.frontmatter?.title ?? i18n(cfg.locale).propertyDefaults.title) + titleSuffix
 
     const description =
+      (fileData.slug === "index"
+        ? "Маленький світ книжок, музики, природи й тихої присутності."
+        : undefined) ??
       fileData.frontmatter?.socialDescription ??
       fileData.frontmatter?.description ??
       unescapeHTML(
@@ -151,7 +154,7 @@ export default (() => {
         <script src="/books-wiki/static/tea-install.js?v=6" defer />
         <link rel="stylesheet" href="/books-wiki/static/tea-video-links.css" />
         <script src="/books-wiki/static/tea-video-links.js" defer />
-        <link rel="stylesheet" href="/books-wiki/static/tea-tour.css?v=6" />
+        <link rel="stylesheet" href="/books-wiki/static/tea-tour.css?v=7" />
         <script src="/books-wiki/static/tea-tour.js?v=6" defer />
       </head>
     )
