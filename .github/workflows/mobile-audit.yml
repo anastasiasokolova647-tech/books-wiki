@@ -57,6 +57,10 @@ jobs:
                 const rect = panel?.getBoundingClientRect();
                 return {
                   overflow: root.scrollWidth - root.clientWidth,
+                  offenders: Array.from(document.querySelectorAll("body *")).map(el => {
+                    const r = el.getBoundingClientRect();
+                    return { tag: el.tagName, id: el.id, className: el.getAttribute("class"), right: Math.round(r.right), left: Math.round(r.left), width: Math.round(r.width) };
+                  }).filter(r => r.width > 0 && r.right > root.clientWidth + 2).sort((a, b) => b.right - a.right).slice(0, 15),
                   sidebarDirection: sidebar ? getComputedStyle(sidebar).flexDirection : null,
                   panelOutside: rect ? rect.right > root.clientWidth + 2 || rect.left < -2 : false
                 };
