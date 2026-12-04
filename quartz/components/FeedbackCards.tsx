@@ -1,4 +1,4 @@
-﻿import { QuartzComponent, QuartzComponentConstructor } from "./types"
+import { QuartzComponent, QuartzComponentConstructor } from "./types"
 import styles from "./styles/feedbackCards.scss"
 
 const FeedbackCards: QuartzComponentConstructor = () => {
@@ -6,16 +6,9 @@ const FeedbackCards: QuartzComponentConstructor = () => {
 
   Component.css = styles
   Component.afterDOMLoaded = `
-const TEA_FEEDBACK_ENDPOINT = "https://docs.google.com/forms/d/e/1FAIpQLSfjj6dJNZ8pxXI-GYGT6UvNfbeDI8OgnexYhhWy4zKAEWJupw/formResponse"
-const TEA_FEEDBACK_FIELDS = {
-  meta: "entry.1836990483",
-  name: "entry.1884719716",
-  impressions: "entry.682797320",
-  touched: "entry.349173787",
-  takeaway: "entry.1454293127",
-  supported: "entry.654017823",
-  recommend: "entry.1755347026",
-}
+const TEA_FEEDBACK_BASE = ${JSON.stringify(process.env.TEA_FEEDBACK_BASE || "")}
+const teaRules = location.hostname.endsWith(".github.io") ? "/books-wiki/rules/" : "/rules/"
+const teaNotice = "<p class='tea-feedback-privacy'>Враження проходять автоматичну перевірку й залишаються приватними. <a href='" + teaRules + "'>Тут бережуть одне одного</a>.</p>"
 
 function teaPageTitle() {
   return (
@@ -24,10 +17,6 @@ function teaPageTitle() {
     document.title.replace(/\\s*[|·-]\\s*Чай опівночі\\s*$/i, "").trim() ||
     "Без назви"
   )
-}
-
-function teaFeedbackMeta(kind) {
-  return kind + " • " + teaPageTitle() + " • " + window.location.href
 }
 
 function teaYoutubeId(rawUrl) {
@@ -104,11 +93,7 @@ function teaVideoFeedbackCard() {
           "<button type='button' data-feedback-prompt='Із собою я забираю…'>Із собою я забираю…</button>" +
         "</div>" +
       "</details>" +
-      "<label class='tea-feedback-field tea-feedback-field--name'>" +
-        "<span>Ім’я <small>(за бажанням)</small></span>" +
-        "<input type='text' name='visitorName' autocomplete='name' placeholder='Як до вас звертатися?'>" +
-      "</label>" +
-      "<p class='tea-feedback-privacy'>Відповідь побачить авторка «Чаю опівночі». Ім’я можна не вказувати.</p>" +
+      teaNotice +
       teaFeedbackActions() +
     "</form>"
 
@@ -143,7 +128,7 @@ function teaCardFeedback() {
         "<span>Кому б ви порадили «Чай опівночі»?</span>" +
         "<textarea name='recommend' rows='3' placeholder='Людині, яка…'></textarea>" +
       "</label>" +
-      "<p class='tea-feedback-privacy'>Відповідь побачить авторка «Чаю опівночі».</p>" +
+      teaNotice +
       teaFeedbackActions() +
     "</form>"
 
@@ -209,14 +194,10 @@ function teaBindFeedbackCard(card) {
       return
     }
 
-    const payload = new URLSearchParams()
-    payload.set(TEA_FEEDBACK_FIELDS.meta, teaFeedbackMeta(form.dataset.feedbackKind || "картка"))
-    payload.set(TEA_FEEDBACK_FIELDS.name, String(data.get("visitorName") || "").trim())
-    payload.set(TEA_FEEDBACK_FIELDS.impressions, String(data.get("impressions") || "").trim())
-    payload.set(TEA_FEEDBACK_FIELDS.touched, String(data.get("touched") || "").trim())
-    payload.set(TEA_FEEDBACK_FIELDS.takeaway, String(data.get("takeaway") || "").trim())
-    payload.set(TEA_FEEDBACK_FIELDS.supported, String(data.get("supported") || "").trim())
-    payload.set(TEA_FEEDBACK_FIELDS.recommend, String(data.get("recommend") || "").trim())
+    const payload = Object.fromEntries(
+      ["impressions", "touched", "takeaway", "supported", "recommend"]
+        .map((field, index) => [field, answers[index]]),
+    )
 
     if (submit) {
       submit.disabled = true
@@ -225,18 +206,28 @@ function teaBindFeedbackCard(card) {
     if (status) status.textContent = ""
 
     try {
-      await fetch(TEA_FEEDBACK_ENDPOINT, {
+      const path = "/api/tea-moderation/feedback"
+      if (!TEA_FEEDBACK_BASE && location.hostname.endsWith(".github.io")) throw new Error()
+      const response = await fetch(TEA_FEEDBACK_BASE + path, {
         method: "POST",
-        mode: "no-cors",
-        body: payload,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
       })
-      teaFinishFeedback(card)
+      const result = await response.json()
+      if (response.ok && result.status === "accepted") {
+        teaFinishFeedback(card)
+      } else if (response.ok && result.status === "withheld") {
+        if (status) status.textContent = "Відповідь не передано. Правила простору — над кнопкою."
+      } else {
+        throw new Error()
+      }
     } catch {
+      if (status) status.textContent = "Надсилання зараз недоступне. Спробуйте пізніше."
+    } finally {
       if (submit) {
         submit.disabled = false
-        submit.textContent = "Спробувати ще раз"
+        submit.textContent = "Поділитися відповіддю"
       }
-      if (status) status.textContent = "Не вдалося надіслати відповідь. Перевірте інтернет і спробуйте ще раз."
     }
   }
 
@@ -342,7 +333,7 @@ function teaPlaceVideo(link, videoId, index) {
 
 function setupTeaFeedbackCards() {
   const slug = document.body.dataset.slug || ""
-  if (!slug || slug === "index" || slug.endsWith("/index")) return
+  if (!slug || slug === "index" || slug === "rules" || slug.endsWith("/index")) return
 
   const article = document.querySelector("article")
   if (!article || article.dataset.teaFeedbackReady === "true") return

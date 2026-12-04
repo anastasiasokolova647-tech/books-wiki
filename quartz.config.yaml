@@ -228,6 +228,7 @@ plugins:
     options:
       links:
         Пошта: "mailto:breeze-bookstore@ukr.net"
+        Тут бережуть одне одного: https://anastasiasokolova647-tech.github.io/books-wiki/rules/
         GitHub: https://github.com/jackyzha0/quartz
         Discord Community: https://discord.gg/cRFFHYye7t
     layout:

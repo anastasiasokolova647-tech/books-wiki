@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS rate (
+  key TEXT PRIMARY KEY,
+  minute INTEGER NOT NULL,
+  count INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS rate_minute ON rate (minute);

@@ -71,6 +71,12 @@ jobs:
           mkdir -p public/stabilizer
           cp -R static/stabilizer/. public/stabilizer/
 
+      - name: Bundle feedback moderation
+        run: |
+          node --test moderation/policy.test.mjs
+          npx esbuild moderation/worker.mjs --bundle --format=esm --outfile=public/_worker.js
+          echo '{"version":1,"include":["/api/tea-moderation/*"],"exclude":[]}' > public/_routes.json
+
       - name: Deploy to Cloudflare Pages
         uses: AdrianGonz97/refined-cf-pages-action@v1
         with:

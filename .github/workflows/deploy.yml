@@ -56,6 +56,8 @@ jobs:
         run: node scripts/audit-links.mjs
 
       - name: Build Quartz
+        env:
+          TEA_FEEDBACK_BASE: ${{ vars.TEA_FEEDBACK_BASE }}
         run: npx quartz build
 
       - name: Build and test Bible index
