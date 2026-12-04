@@ -58,6 +58,9 @@ async function submit(request, env, json) {
   }
   if (!input || typeof input !== "object" || Array.isArray(input))
     return json({ status: "invalid" }, 400)
+  const name = typeof input.name === "string" ? input.name.trim() : ""
+  if (!name || name.length > 60 || /[\u0000-\u001f\u007f@<>]/u.test(name))
+    return json({ status: "invalid" }, 400)
   const values = fields.map((key) => input[key] ?? "")
   if (values.some((value) => typeof value !== "string" || value.length > 1500))
     return json({ status: "invalid" }, 400)
@@ -74,7 +77,7 @@ async function submit(request, env, json) {
     outcome = { decision: "pending", category: null }
   }
   const id = crypto.randomUUID()
-  const record = { ...outcome, message, expires: Date.now() + retention * 1000 }
+  const record = { ...outcome, name, message, expires: Date.now() + retention * 1000 }
   await env.TEA_JOURNAL.put("feedback:" + id, JSON.stringify(record), {
     expirationTtl: retention,
     metadata: { decision: outcome.decision },
