@@ -222,3 +222,7 @@
     overflow-wrap: anywhere;
   }
 }
+
+html:has(.tea-welcome[open]) {
+  overflow: hidden;
+}

@@ -154,7 +154,7 @@ export default (() => {
         <script src="/books-wiki/static/tea-install.js?v=6" defer />
         <link rel="stylesheet" href="/books-wiki/static/tea-video-links.css" />
         <script src="/books-wiki/static/tea-video-links.js" defer />
-        <link rel="stylesheet" href="/books-wiki/static/tea-tour.css?v=7" />
+        <link rel="stylesheet" href="/books-wiki/static/tea-tour.css?v=8" />
         <script src="/books-wiki/static/tea-tour.js?v=6" defer />
       </head>
     )
