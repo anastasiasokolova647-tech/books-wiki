@@ -107,7 +107,15 @@ test("reviewed epigraphs cannot silently disappear from Markdown", async () => {
   const index = JSON.parse(await readFile("public/static/bible-search/index.json", "utf8"))
   const published = JSON.parse(await readFile("public/static/contentIndex.json", "utf8"))
   const slugs = new Set(index.works.flatMap((row) => [row.slug, ...row.aliases]))
-  for (const name of ["batch-01", "batch-02", "batch-03", "batch-04", "batch-05", "batch-06"]) {
+  for (const name of [
+    "batch-01",
+    "batch-02",
+    "batch-03",
+    "batch-04",
+    "batch-05",
+    "batch-06",
+    "batch-07",
+  ]) {
     const reviews = JSON.parse(await readFile(`audits/bible/${name}.json`, "utf8"))
     for (const r of reviews.filter((r) => r.status === "Епіграфи додано")) {
       for (const path of r.paths) {

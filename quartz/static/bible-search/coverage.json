@@ -79,11 +79,11 @@
   "Ліхтар": {
     "candidateWorks": 104,
     "priorReviewed": 102,
-    "newReviewed": 0,
-    "reviewed": 102,
-    "withParallel": 50,
+    "newReviewed": 2,
+    "reviewed": 104,
+    "withParallel": 52,
     "withoutParallel": 52,
-    "pendingCandidates": 2,
+    "pendingCandidates": 0,
     "skipped": 1,
     "mirrorFiles": 0
   },
