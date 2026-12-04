@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="uk">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Кімната автора · Чай опівночі</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font: 1rem system-ui;
+      background: #111b2a;
+      color: #f3e9df;
+    }
+    main {
+      max-width: 36rem;
+      margin: 3rem auto;
+      padding: 1rem;
+    }
+    h1 {
+      font-family: Georgia, serif;
+      color: #efc497;
+    }
+    label,
+    input {
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+    input,
+    button {
+      font: inherit;
+      padding: 0.55rem 0.8rem;
+      border-radius: 0.4rem;
+    }
+    button {
+      cursor: pointer;
+    }
+    #badge {
+      background: #efc497;
+      color: #221910;
+      border-radius: 2rem;
+      padding: 0.4rem 0.8rem;
+    }
+    .fresh {
+      animation: glow 0.85s ease-in-out 3 alternate;
+    }
+    @keyframes glow {
+      to {
+        box-shadow: 0 0 1.2rem 0.2rem #efc497;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .fresh {
+        animation: none;
+      }
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font: inherit;
+    }
+  </style>
+  <main>
+    <h1>Кімната автора</h1>
+    <form id="login">
+      <label for="key">Ключ адміністратора</label>
+      <input id="key" type="password" required autocomplete="off" />
+      <button type="submit">Увійти</button>
+    </form>
+    <p id="status" role="status">Залиш цю вкладку відкритою, щоб бачити нові відгуки.</p>
+    <section id="inbox" hidden>
+      <p><strong id="badge" aria-live="polite">Нових відгуків: 0</strong></p>
+      <button id="seen" type="button">Позначити як переглянуті</button>
+      <button id="read" type="button" hidden>Прочитати найсвіжіший відгук</button>
+      <pre id="message" hidden></pre>
+    </section>
+  </main>
+  <script type="module" src="./host.mjs"></script>
+</html>
