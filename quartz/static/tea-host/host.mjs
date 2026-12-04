@@ -11,8 +11,9 @@ let acknowledged
 let previousCount = 0
 let timer
 
-async function request(suffix = "", token = key) {
+async function request(suffix = "", token = key, method = "GET") {
   const response = await fetch(api + suffix, {
+    method,
     headers: { Authorization: "Bearer " + token },
     signal: AbortSignal.timeout(10000),
   })
@@ -37,7 +38,7 @@ async function refresh() {
     let suffix = ""
     do {
       const page = await request(suffix)
-      entries.push(...page.keys.filter((entry) => entry.metadata?.decision === "allow"))
+      entries.push(...page.keys)
       suffix =
         !page.list_complete && page.cursor ? "?cursor=" + encodeURIComponent(page.cursor) : ""
     } while (suffix)
@@ -45,6 +46,7 @@ async function refresh() {
     acknowledged ??= new Set()
     updateBadge()
     read.hidden = latest.length === 0
+    renderList()
     login.hidden = true
     byId("inbox").hidden = false
     status.textContent = "Оновлюється автоматично, поки вкладка відкрита."
@@ -76,14 +78,59 @@ byId("seen").addEventListener("click", () => {
   updateBadge()
 })
 
-read.addEventListener("click", async () => {
-  const entry = latest[0]
-  if (!entry) return
+const list = document.createElement("div")
+read.after(list)
+let selected = null
+const controls = document.createElement("div")
+message.after(controls)
+
+function renderList() {
+  list.replaceChildren()
+  for (const entry of latest) {
+    const button = document.createElement("button")
+    button.type = "button"
+    button.textContent = (entry.metadata?.decision === "allow" ? "Дозволений" : "На перевірці") + " · " + new Date((entry.expiration - 604800) * 1000).toLocaleString("uk-UA")
+    button.style.display = "block"
+    button.style.margin = "0.5rem 0"
+    button.onclick = () => openRecord(entry)
+    list.append(button)
+  }
+}
+
+async function openRecord(entry) {
+  selected = entry.name
+  controls.replaceChildren()
   try {
     const record = await request("/" + entry.name)
-    message.textContent = record.decision === "allow" ? record.message : ""
-    message.hidden = !message.textContent
+    if (selected !== entry.name) return
+    message.textContent = (record.name || "Без імені") + "\n\n" + record.message
+    message.hidden = false
+    for (const [label, method] of [["Схвалити", "PATCH"], ["Видалити / відхилити", "DELETE"]]) {
+      if (method === "PATCH" && record.decision === "allow") continue
+      const button = document.createElement("button")
+      button.type = "button"
+      button.textContent = label
+      button.onclick = async () => {
+        if (method === "DELETE" && !confirm("Видалити цей відгук назавжди?")) return
+        button.disabled = true
+        try {
+          await request("/" + entry.name, key, method)
+          selected = null
+          message.hidden = true
+          controls.replaceChildren()
+          clearTimeout(timer)
+          await refresh()
+        } catch {
+          status.textContent = "Не вдалося виконати дію."
+          button.disabled = false
+        }
+      }
+      controls.append(button)
+    }
   } catch {
     status.textContent = "Не вдалося відкрити відгук."
   }
+}
+read.addEventListener("click", () => {
+  if (latest[0]) void openRecord(latest[0])
 })
