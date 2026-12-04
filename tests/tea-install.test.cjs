@@ -92,3 +92,24 @@ test("prompt rejection is recoverable", async () => {
   await x.window.teaRequestInstall()
   assert.match(x.nodes["tea-install-note"].textContent, /Не вдалося/)
 })
+
+test("Meta in-app browsers prefer external browser instructions even if a prompt exists", async () => {
+  for (const ua of ["Android FBAN/FB4A", "iPhone Instagram"]) {
+    const x = setup({ ua })
+    x.window.__teaInstallPrompt = { prompt: async () => assert.fail("Unexpected prompt") }
+    await x.window.teaRequestInstall()
+    assert.match(x.nodes["tea-install-note"].textContent, /Відкрити в браузері/)
+    assert.match(x.nodes["tea-install-note"].textContent, /без встановлення/)
+  }
+})
+
+test("Android and Windows Edge receive browser-specific fallback instructions", async () => {
+  for (const [ua, expected] of [
+    ["Android Chrome/123", /Додати на головний екран/],
+    ["Windows Chrome/123 Edg/123", /Встановити цей сайт як програму/],
+  ]) {
+    const x = setup({ ua })
+    await x.window.teaRequestInstall()
+    assert.match(x.nodes["tea-install-note"].innerHTML, expected)
+  }
+})

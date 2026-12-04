@@ -104,6 +104,7 @@
     const button =
       document.getElementById("tea-install-button") || document.getElementById("install-app")
     let note = document.getElementById("tea-install-note")
+    if (!button && !note) return
     if (!note) {
       note = document.createElement("p")
       note.id = "tea-install-note"
@@ -111,6 +112,15 @@
       button.after(note)
     }
     note.style.display = "none"
+    const web = " Усі можливості доступні й без встановлення додатка."
+    const ua = navigator.userAgent
+    if (/FBAN|FBAV|FB_IAB|FB4A|FBIOS|Instagram/i.test(ua)) {
+      note.textContent =
+        "У меню Facebook або Instagram (⋯) оберіть «Відкрити в браузері». Якщо такого пункту немає, скопіюйте посилання й відкрийте його в Safari на iPhone чи iPad або в Chrome на Android." +
+        web
+      note.style.display = "block"
+      return
+    }
 
     if (window.TEA_PREVIEW) {
       note.textContent =
@@ -119,7 +129,7 @@
       return
     }
     if (isStandalone() || window.__teaInstalled) {
-      note.textContent = "Чай опівночі вже встановлено."
+      note.textContent = "Чай опівночі вже відкрито як додаток." + web
       note.style.display = "block"
       return
     }
@@ -128,9 +138,13 @@
       window.__teaInstallPrompt = null
       try {
         await promptEvent.prompt()
-        await promptEvent.userChoice
+        const choice = await promptEvent.userChoice
+        if (choice?.outcome === "dismissed") {
+          note.textContent = "Можна повернутися до встановлення через меню браузера." + web
+          note.style.display = "block"
+        }
       } catch (_) {
-        note.textContent = "Не вдалося відкрити встановлення. Спробуйте через меню браузера."
+        note.textContent = "Не вдалося відкрити встановлення. Спробуйте через меню браузера." + web
         note.style.display = "block"
       }
 
@@ -140,7 +154,6 @@
       return
     }
 
-    const ua = navigator.userAgent
     const isiOS =
       /iphone|ipad|ipod/i.test(ua) ||
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
@@ -149,20 +162,27 @@
 
     if (isiOS) {
       note.innerHTML =
-        "Ще один крок: натисніть <strong>Поділитися</strong> → <strong>«На початковий екран»</strong> → <strong>«Додати»</strong>."
+        "Відкрийте сайт у Safari. Натисніть <strong>Поділитися</strong> → <strong>«На початковий екран»</strong>. Якщо є перемикач «Відкрити як вебпрограму», увімкніть його та натисніть «Додати»."
     } else if (isFirefox && !/Android/i.test(ua)) {
       note.textContent =
         "Для встановлення на цьому комп’ютері відкрийте Чай у Chrome або Edge. У цьому браузері можна продовжувати користуватися сайтом."
     } else if (isFirefox) {
       note.innerHTML =
         "Відкрийте меню браузера й виберіть <strong>«Встановити»</strong> або <strong>«Додати на головний екран»</strong>."
+    } else if (/android/i.test(ua)) {
+      note.innerHTML =
+        "У Chrome відкрийте меню <strong>⋮</strong> → <strong>«Додати на головний екран»</strong> → <strong>«Встановити»</strong>, якщо браузер пропонує цей варіант."
+    } else if (/edg\//i.test(ua)) {
+      note.innerHTML =
+        "У Microsoft Edge відкрийте меню <strong>⋯ → Програми → Встановити цей сайт як програму</strong>."
     } else if (isSafari) {
       note.innerHTML =
         "У меню браузера виберіть <strong>«Додати до Dock»</strong> або встановлення вебзастосунку."
     } else {
       note.innerHTML =
-        "Браузер поки не дав системну кнопку встановлення. Відкрийте його меню й виберіть <strong>«Встановити застосунок»</strong> або <strong>«Додати на головний екран»</strong>."
+        "У Chrome скористайтеся піктограмою встановлення в адресному рядку або меню <strong>⋮ → Зберегти й поділитися → Встановити сторінку як додаток</strong>, якщо цей пункт доступний."
     }
+    note.innerHTML = (note.innerHTML || note.textContent) + web
     note.style.display = "block"
   }
 

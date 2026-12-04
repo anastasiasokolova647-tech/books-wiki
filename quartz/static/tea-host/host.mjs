@@ -89,7 +89,10 @@ function renderList() {
   for (const entry of latest) {
     const button = document.createElement("button")
     button.type = "button"
-    button.textContent = (entry.metadata?.decision === "allow" ? "Дозволений" : "На перевірці") + " · " + new Date((entry.expiration - 604800) * 1000).toLocaleString("uk-UA")
+    button.textContent =
+      (entry.metadata?.decision === "allow" ? "Дозволений" : "На перевірці") +
+      " · " +
+      new Date((entry.expiration - 604800) * 1000).toLocaleString("uk-UA")
     button.style.display = "block"
     button.style.margin = "0.5rem 0"
     button.onclick = () => openRecord(entry)
@@ -105,7 +108,10 @@ async function openRecord(entry) {
     if (selected !== entry.name) return
     message.textContent = (record.name || "Без імені") + "\n\n" + record.message
     message.hidden = false
-    for (const [label, method] of [["Схвалити", "PATCH"], ["Видалити / відхилити", "DELETE"]]) {
+    for (const [label, method] of [
+      ["Схвалити", "PATCH"],
+      ["Видалити / відхилити", "DELETE"],
+    ]) {
       if (method === "PATCH" && record.decision === "allow") continue
       const button = document.createElement("button")
       button.type = "button"

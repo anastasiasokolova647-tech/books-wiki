@@ -117,7 +117,7 @@ test("server keeps blocked, ambiguous and failed decisions private; admin can re
     new Request(url + "feedback", {
       method: "POST",
       headers: { "Content-Type": "application/json", "CF-Connecting-IP": "192.0.2.1" },
-      body: JSON.stringify({ impressions: "Fixture", decision: "allow" }),
+      body: JSON.stringify({ name: "Тест", impressions: "Fixture", decision: "allow" }),
     })
   for (const expected of ["block", "review", "pending", "allow"]) {
     decision = expected === "pending" ? "failure" : expected

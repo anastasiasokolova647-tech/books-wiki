@@ -1,5 +1,5 @@
 import { i18n } from "../i18n"
-import { FullSlug, getFileExtension, joinSegments, pathToRoot } from "../util/path"
+import { FullSlug, joinSegments, pathToRoot } from "../util/path"
 import { CSSResourceToStyleElement, JSResourceToScriptElement } from "../util/resources"
 import { googleFontHref, googleFontSubsetHref } from "../util/theme"
 import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "./types"
@@ -36,7 +36,9 @@ export default (() => {
 
     // URL РїРѕС‚РѕС‡РЅРѕС— СЃС‚РѕСЂС–РЅРєРё
     const socialUrl =
-      fileData.slug === "404" ? url.toString() : joinSegments(url.toString(), fileData.slug!)
+      fileData.slug === "404" || fileData.slug === "index"
+        ? url.toString().replace(/\/?$/, "/")
+        : joinSegments(url.toString(), fileData.slug!)
 
     const usesCustomOgImage = ctx.cfg.plugins.emitters.some((e) => e.name === "CustomOgImages")
 
@@ -79,7 +81,8 @@ export default (() => {
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
         {/* Open Graph */}
-        <meta name="og:site_name" content={cfg.pageTitle} />
+        <meta property="og:url" content={socialUrl} />
+        <meta property="og:site_name" content={cfg.pageTitle} />
 
         <meta property="og:title" content={title} />
 
@@ -104,18 +107,13 @@ export default (() => {
 
             <meta name="twitter:image" content={ogImageDefaultPath} />
 
-            <meta
-              property="og:image:type"
-              content={`image/${getFileExtension(ogImageDefaultPath) ?? "png"}`}
-            />
+            <meta property="og:image:type" content="image/png" />
           </>
         )}
 
         {cfg.baseUrl && (
           <>
             <meta property="twitter:domain" content={cfg.baseUrl} />
-
-            <meta property="og:url" content={socialUrl} />
 
             <meta property="twitter:url" content={socialUrl} />
           </>
@@ -150,11 +148,11 @@ export default (() => {
           }
         })}
 
-        <script src="/books-wiki/static/tea-install.js" defer />
+        <script src="/books-wiki/static/tea-install.js?v=6" defer />
         <link rel="stylesheet" href="/books-wiki/static/tea-video-links.css" />
         <script src="/books-wiki/static/tea-video-links.js" defer />
-        <link rel="stylesheet" href="/books-wiki/static/tea-tour.css?v=5" />
-        <script src="/books-wiki/static/tea-tour.js?v=5" defer />
+        <link rel="stylesheet" href="/books-wiki/static/tea-tour.css?v=6" />
+        <script src="/books-wiki/static/tea-tour.js?v=6" defer />
       </head>
     )
   }
