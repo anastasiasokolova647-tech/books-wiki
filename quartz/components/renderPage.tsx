@@ -297,6 +297,40 @@ export function renderTranscludes(
   walk(root)
 }
 
+// Attribute actual poem text, not navigation, Bible epigraphs or video-only pages.
+function addPoetryCopyright(root: Root, slug: FullSlug) {
+  const folder = slug.split("/")[0].replace(/[-_]/g, " ")
+  if (folder !== "Поезія присутності") return
+
+  const signature = "© Анастасія Соколова"
+  const children = root.children
+  for (let i = children.length - 1; i >= 0; i--) {
+    const heading = children[i]
+    if (heading.type !== "element" || !/^h[1-6]$/.test(heading.tagName)) continue
+    const title = heading.children
+      .map((child) => (child.type === "text" ? child.value : ""))
+      .join("")
+      .trim()
+    if (title !== "Текст") continue
+
+    let end = i + 1
+    while (end < children.length) {
+      const node = children[end]
+      if (node.type === "element" && /^h[1-6]$/.test(node.tagName)) break
+      end++
+    }
+    const section = children.slice(i + 1, end)
+    if (!section.some((node) => node.type === "element" && node.tagName === "p")) continue
+    if (JSON.stringify(section).includes(signature)) continue
+    children.splice(end, 0, {
+      type: "element",
+      tagName: "p",
+      properties: { className: ["poetry-copyright"] },
+      children: [{ type: "text", value: signature }],
+    })
+  }
+}
+
 export function renderPage(
   cfg: GlobalConfiguration,
   slug: FullSlug,
@@ -309,6 +343,7 @@ export function renderPage(
   // for the file cached in contentMap in build.ts
   const root = clone(componentData.tree) as Root
   const visited = new Set<FullSlug>([slug])
+  addPoetryCopyright(root, slug)
   renderTranscludes(root, cfg, slug, componentData, visited)
 
   // Run plugin-provided tree transforms (e.g. resolving inline bases codeblocks)
