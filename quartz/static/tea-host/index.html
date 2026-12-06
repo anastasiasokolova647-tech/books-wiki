@@ -11,10 +11,45 @@
       background: #111b2a;
       color: #f3e9df;
     }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: clamp(1rem, 5vw, 4rem);
+      box-sizing: border-box;
+      background:
+        linear-gradient(90deg, rgba(9, 15, 26, 0.2), rgba(9, 15, 26, 0.42)),
+        url("../chai-gallery/chai-14.png") center / cover no-repeat;
+      background-attachment: fixed;
+    }
     main {
-      max-width: 36rem;
-      margin: 3rem auto;
-      padding: 1rem;
+      box-sizing: border-box;
+      width: min(100%, 46rem);
+      margin: 0 0 0 auto;
+      padding: clamp(1rem, 4vw, 2.6rem);
+      background: rgba(14, 24, 39, 0.94);
+      border: 1px solid #ad8059;
+      border-radius: 1.25rem;
+      box-shadow: 0 1rem 3rem rgba(6, 10, 18, 0.42);
+      overflow-wrap: anywhere;
+    }
+    h1 {
+      margin-top: 0;
+    }
+    a {
+      color: #ffe1ba;
+    }
+    button,
+    input,
+    select,
+    textarea {
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    @media (max-width: 600px) {
+      body {
+        background-attachment: scroll;
+        background-position: 36% center;
+      }
     }
     h1 {
       font-family: Georgia, serif;
