@@ -28,8 +28,14 @@ const decisionName = {
 }
 const isPublished = (record) =>
   Boolean(record.work && record.decision === "allow" && record.publishedAt > 0)
-const publicationName = (record) =>
-  isPublished(record) ? "Опублікований" : "Очікує схвалення публікації"
+const publicationLabels = {
+  awaiting: "Очікує схвалення",
+  published: "Опубліковано",
+  hidden: "Приховано",
+}
+const publicationStatus = (record) =>
+  record.decision === "block" ? "hidden" : isPublished(record) ? "published" : "awaiting"
+const publicationName = (record) => publicationLabels[publicationStatus(record)]
 
 async function request(suffix = "", method = "GET", body) {
   const response = await fetch(api + suffix, {
@@ -169,12 +175,7 @@ search.placeholder = "Пошук за твором, іменем або текс
 search.setAttribute("aria-label", search.placeholder)
 const statusFilter = document.createElement("select")
 statusFilter.setAttribute("aria-label", "Фільтр за статусом")
-for (const [value, label] of [
-  ["", "Усі статуси"],
-  ["unpublished", "Очікують схвалення публікації"],
-  ["published", "Опубліковані"],
-  ...Object.entries(decisionName),
-])
+for (const [value, label] of [["", "Усі статуси"], ...Object.entries(publicationLabels)])
   statusFilter.add(new Option(label, value))
 const workFilter = document.createElement("select")
 workFilter.setAttribute("aria-label", "Фільтр за твором")
@@ -208,12 +209,7 @@ function renderList() {
       const work = data.work ? data.work.type + ":" + data.work.id : "-"
       return (
         (!workFilter.value || work === workFilter.value) &&
-        (!statusFilter.value ||
-          (statusFilter.value === "published"
-            ? isPublished(data)
-            : statusFilter.value === "unpublished"
-              ? !isPublished(data)
-              : data.decision === statusFilter.value)) &&
+        (!statusFilter.value || publicationStatus(data) === statusFilter.value) &&
         [data.name, data.message, data.work?.title, data.work?.id]
           .join(" ")
           .toLowerCase()
@@ -235,7 +231,6 @@ function renderList() {
       [
         data.work?.title || "Без прив’язки",
         data.name,
-        decisionName[data.decision] || data.decision,
         publicationName(data),
         data.createdAt ? time.format(data.createdAt) : "Час невідомий",
       ].join(" · ")
@@ -260,9 +255,7 @@ async function openRecord(entry) {
       "\n\n" +
       (record.createdAt ? time.format(record.createdAt) + " (Київ)" : "Час невідомий") +
       "\n" +
-      [publicationName(record), decisionName[record.decision], record.category]
-        .filter(Boolean)
-        .join(" · ") +
+      publicationName(record) +
       (record.replies || [])
         .map(
           (reply) =>
@@ -367,8 +360,7 @@ async function openRecord(entry) {
         action: "approve",
         work: legacyFields?.(),
       }))
-    if (record.decision !== "block")
-      action("Приховати / відхилити", "PATCH", () => ({ action: "hide" }))
+    if (record.decision !== "block") action("Приховати", "PATCH", () => ({ action: "hide" }))
     action("Видалити", "DELETE")
     if (record.canReplyPrivately || isPublished(record)) {
       const reply = document.createElement("textarea")
@@ -384,6 +376,16 @@ async function openRecord(entry) {
       if (isPublished(record)) action("Відповісти публічно", "PATCH", () => respond("public"))
       if (record.canReplyPrivately) action("Відповісти приватно", "PATCH", () => respond("private"))
     }
+    const reviewDetails = document.createElement("details")
+    reviewDetails.className = "comment-review-details"
+    const summary = document.createElement("summary")
+    summary.textContent = "Деталі перевірки"
+    const result = document.createElement("p")
+    result.textContent = [decisionName[record.decision], record.category]
+      .filter(Boolean)
+      .join(" · ")
+    reviewDetails.append(summary, result)
+    controls.append(reviewDetails)
   } catch {
     status.textContent = "Не вдалося відкрити коментар."
   }
