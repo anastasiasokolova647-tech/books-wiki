@@ -93,6 +93,98 @@
       overflow-wrap: anywhere;
       font: inherit;
     }
+    #status {
+      color: #c3cfdd;
+      margin-bottom: 1.25rem;
+    }
+    .inbox-toolbar,
+    .comment-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: start;
+    }
+    input,
+    button,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+      background: #17283b;
+      border: 1px solid #587086;
+      border-radius: 0.65rem;
+      padding: 0.65rem 0.85rem;
+    }
+    input::placeholder,
+    textarea::placeholder {
+      color: #b5c1d0;
+    }
+    :focus-visible {
+      outline: 2px solid #efc497;
+      outline-offset: 3px;
+    }
+    button:hover {
+      background: #263c52;
+    }
+    .comment-filters,
+    .comment-link-fields {
+      display: grid;
+      width: 100%;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+      gap: 0.65rem;
+      margin-block: 1rem;
+    }
+    .comment-filters input,
+    .comment-link-fields p,
+    .comment-link-fields label:first-of-type {
+      grid-column: 1 / -1;
+    }
+    .comment-filters > *,
+    .comment-link-fields label > * {
+      width: 100%;
+      min-width: 0;
+      margin: 0;
+    }
+    .comment-link-fields label {
+      display: grid;
+      gap: 0.35rem;
+      margin: 0;
+    }
+    .comment-list button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin: 0.5rem 0;
+    }
+    #message:not([hidden]),
+    .comment-link-fields {
+      padding: 1rem;
+      border: 1px solid #42576b;
+      border-radius: 0.8rem;
+      background: #101e2e;
+    }
+    .comment-link-fields p,
+    .comment-link-fields h2 {
+      grid-column: 1 / -1;
+      margin: 0;
+    }
+    .comment-link-fields h2 {
+      color: #efc497;
+      font-size: 1.1rem;
+    }
+    .comment-controls button[data-action="approve"] {
+      background: #efc497;
+      color: #221910;
+      border-color: #efc497;
+    }
+    .comment-controls button[data-action="delete"] {
+      background: #442933;
+      border-color: #996570;
+    }
+    .comment-controls textarea {
+      flex-basis: 100%;
+      min-height: 5rem;
+    }
   </style>
   <main>
     <h1>Кімната автора</h1>
@@ -101,11 +193,15 @@
       <input id="key" type="password" required autocomplete="off" />
       <button type="submit">Увійти</button>
     </form>
-    <p id="status" role="status">Залиш цю вкладку відкритою, щоб бачити нові відгуки.</p>
+    <p id="status" role="status">
+      Залиш цю вкладку відкритою, щоб бачити нові відгуки.
+    </p>
     <section id="inbox" hidden>
       <p><strong id="badge" aria-live="polite">Нових відгуків: 0</strong></p>
-      <button id="seen" type="button">Позначити як переглянуті</button>
-      <button id="read" type="button" hidden>Прочитати найсвіжіший відгук</button>
+      <div class="inbox-toolbar">
+        <button id="seen" type="button">Позначити як переглянуті</button>
+        <button id="read" type="button" hidden>Відкрити найсвіжіший</button>
+      </div>
       <pre id="message" hidden></pre>
     </section>
   </main>

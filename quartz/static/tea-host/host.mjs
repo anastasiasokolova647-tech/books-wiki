@@ -1,27 +1,27 @@
-const byId = (id) => document.getElementById(id)
-const login = byId("login")
-const badge = byId("badge")
-const read = byId("read")
-const message = byId("message")
-const status = byId("status")
-const api = "/api/tea-moderation/journal"
-let key = ""
-let latest = []
-let acknowledged
-let previousCount = 0
-let timer
-let refreshing = false
+const byId = (id) => document.getElementById(id);
+const login = byId("login");
+const badge = byId("badge");
+const read = byId("read");
+const message = byId("message");
+const status = byId("status");
+const api = "/api/tea-moderation/journal";
+let key = "";
+let latest = [];
+let acknowledged;
+let previousCount = 0;
+let timer;
+let refreshing = false;
 const time = new Intl.DateTimeFormat("uk-UA", {
   timeZone: "Europe/Kyiv",
   dateStyle: "medium",
   timeStyle: "medium",
-})
+});
 const decisionName = {
   allow: "Дозволений",
   block: "Прихований / відхилений",
   review: "На перевірці",
   pending: "Очікує перевірки",
-}
+};
 
 async function request(suffix = "", token = key, method = "GET", body) {
   const response = await fetch(api + suffix, {
@@ -32,113 +32,130 @@ async function request(suffix = "", token = key, method = "GET", body) {
     },
     body: body && JSON.stringify(body),
     signal: AbortSignal.timeout(10000),
-  })
-  if (!response.ok) throw Error(String(response.status))
-  return response.json()
+  });
+  if (!response.ok) throw Error(String(response.status));
+  return response.json();
 }
 
 function updateBadge() {
   const count = latest.filter(
-    (entry) => entry.metadata?.decision === "allow" && !acknowledged.has(entry.name),
-  ).length
-  badge.textContent = "Нових відгуків: " + count
-  document.title = (count ? "(" + count + ") " : "") + "Кімната автора · Чай опівночі"
+    (entry) =>
+      entry.metadata?.decision === "allow" && !acknowledged.has(entry.name),
+  ).length;
+  badge.textContent = "Нових відгуків: " + count;
+  document.title =
+    (count ? "(" + count + ") " : "") + "Кімната автора · Чай опівночі";
   if (count > previousCount) {
-    badge.classList.remove("fresh")
-    requestAnimationFrame(() => requestAnimationFrame(() => badge.classList.add("fresh")))
+    badge.classList.remove("fresh");
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => badge.classList.add("fresh")),
+    );
   }
-  previousCount = count
+  previousCount = count;
 }
 
 async function refresh() {
-  if (refreshing) return
-  refreshing = true
-  clearTimeout(timer)
+  if (refreshing) return;
+  refreshing = true;
+  clearTimeout(timer);
   try {
-    const entries = []
-    let suffix = ""
+    const entries = [];
+    let suffix = "";
     do {
-      const page = await request(suffix)
-      entries.push(...page.keys)
+      const page = await request(suffix);
+      entries.push(...page.keys);
       suffix =
-        !page.list_complete && page.cursor ? "?cursor=" + encodeURIComponent(page.cursor) : ""
-    } while (suffix)
-    latest = entries
-    acknowledged ??= new Set()
-    updateBadge()
-    read.hidden = latest.length === 0
-    renderList()
-    login.hidden = true
-    byId("inbox").hidden = false
-    status.textContent = "Оновлюється автоматично, поки вкладка відкрита."
+        !page.list_complete && page.cursor
+          ? "?cursor=" + encodeURIComponent(page.cursor)
+          : "";
+    } while (suffix);
+    latest = entries;
+    acknowledged ??= new Set();
+    updateBadge();
+    read.hidden = latest.length === 0;
+    renderList();
+    login.hidden = true;
+    byId("inbox").hidden = false;
+    status.textContent = "Оновлюється автоматично, поки вкладка відкрита.";
   } catch (error) {
     if (error.message === "403") {
-      key = ""
-      login.hidden = false
-      byId("inbox").hidden = true
-      status.textContent = "Ключ не підійшов або доступ до журналу ще не налаштовано."
+      key = "";
+      login.hidden = false;
+      byId("inbox").hidden = true;
+      status.textContent =
+        "Ключ не підійшов або доступ до журналу ще не налаштовано.";
     } else {
-      status.textContent = "Не вдалося перевірити нові відгуки. Спробую ще раз."
+      status.textContent =
+        "Не вдалося перевірити нові відгуки. Спробую ще раз.";
     }
   } finally {
-    refreshing = false
-    if (key) timer = setTimeout(refresh, 30000)
+    refreshing = false;
+    if (key) timer = setTimeout(refresh, 30000);
   }
 }
 
 login.addEventListener("submit", (event) => {
-  event.preventDefault()
-  if (key) return
-  clearTimeout(timer)
-  key = byId("key").value.trim()
-  byId("key").value = ""
-  if (key) void refresh()
-})
+  event.preventDefault();
+  if (key) return;
+  clearTimeout(timer);
+  key = byId("key").value.trim();
+  byId("key").value = "";
+  if (key) void refresh();
+});
 
 byId("seen").addEventListener("click", () => {
-  acknowledged = new Set(latest.map((entry) => entry.name))
-  updateBadge()
-})
+  acknowledged = new Set(latest.map((entry) => entry.name));
+  updateBadge();
+});
 
-const list = document.createElement("div")
-const filters = document.createElement("div")
-const search = document.createElement("input")
-search.type = "search"
-search.placeholder = "Пошук за твором, іменем або текстом"
-search.setAttribute("aria-label", search.placeholder)
-const statusFilter = document.createElement("select")
-statusFilter.setAttribute("aria-label", "Фільтр за статусом")
-for (const [value, label] of [["", "Усі статуси"], ...Object.entries(decisionName)])
-  statusFilter.add(new Option(label, value))
-const workFilter = document.createElement("select")
-workFilter.setAttribute("aria-label", "Фільтр за твором")
-const sort = document.createElement("select")
-sort.setAttribute("aria-label", "Сортування")
-sort.add(new Option("Спочатку нові", "new"))
-sort.add(new Option("Спочатку давні", "old"))
-filters.append(search, statusFilter, workFilter, sort)
-read.after(filters, list)
+const list = document.createElement("div");
+list.className = "comment-list";
+const filters = document.createElement("div");
+filters.className = "comment-filters";
+const search = document.createElement("input");
+search.type = "search";
+search.placeholder = "Пошук за твором, іменем або текстом";
+search.setAttribute("aria-label", search.placeholder);
+const statusFilter = document.createElement("select");
+statusFilter.setAttribute("aria-label", "Фільтр за статусом");
+for (const [value, label] of [
+  ["", "Усі статуси"],
+  ...Object.entries(decisionName),
+])
+  statusFilter.add(new Option(label, value));
+const workFilter = document.createElement("select");
+workFilter.setAttribute("aria-label", "Фільтр за твором");
+const sort = document.createElement("select");
+sort.setAttribute("aria-label", "Сортування");
+sort.add(new Option("Спочатку нові", "new"));
+sort.add(new Option("Спочатку давні", "old"));
+filters.append(search, statusFilter, workFilter, sort);
+read.after(filters, list);
 for (const filter of [search, statusFilter, workFilter, sort])
-  filter.addEventListener("input", renderList)
-let selected = null
-const controls = document.createElement("div")
-message.after(controls)
+  filter.addEventListener("input", renderList);
+let selected = null;
+const controls = document.createElement("div");
+controls.className = "comment-controls";
+message.after(controls);
 
 function renderList() {
-  const selectedWork = workFilter.value
+  const selectedWork = workFilter.value;
   const works = new Map(
     latest
       .filter((entry) => entry.metadata?.work)
       .map(({ metadata: { work } }) => [work.type + ":" + work.id, work.title]),
-  )
-  workFilter.replaceChildren(new Option("Усі твори", ""), new Option("Без прив’язки", "-"))
-  for (const [id, title] of works) workFilter.add(new Option(title, id))
+  );
+  workFilter.replaceChildren(
+    new Option("Усі твори", ""),
+    new Option("Без прив’язки", "-"),
+  );
+  for (const [id, title] of works) workFilter.add(new Option(title, id));
   if ([...workFilter.options].some((option) => option.value === selectedWork))
-    workFilter.value = selectedWork
-  const query = search.value.trim().toLowerCase()
+    workFilter.value = selectedWork;
+  const query = search.value.trim().toLowerCase();
   const rows = latest
     .filter(({ metadata: data }) => {
-      const work = data.work ? data.work.type + ":" + data.work.id : "-"
+      const work = data.work ? data.work.type + ":" + data.work.id : "-";
       return (
         (!workFilter.value || work === workFilter.value) &&
         (!statusFilter.value || data.decision === statusFilter.value) &&
@@ -146,18 +163,18 @@ function renderList() {
           .join(" ")
           .toLowerCase()
           .includes(query)
-      )
+      );
     })
     .sort(
       (a, b) =>
         (sort.value === "old" ? 1 : -1) *
         ((a.metadata.createdAt || 0) - (b.metadata.createdAt || 0)),
-    )
-  list.replaceChildren()
+    );
+  list.replaceChildren();
   for (const entry of rows) {
-    const data = entry.metadata
-    const button = document.createElement("button")
-    button.type = "button"
+    const data = entry.metadata;
+    const button = document.createElement("button");
+    button.type = "button";
     button.textContent =
       (!acknowledged.has(entry.name) ? "● " : "") +
       [
@@ -165,130 +182,168 @@ function renderList() {
         data.name,
         decisionName[data.decision] || data.decision,
         data.createdAt ? time.format(data.createdAt) : "Час невідомий",
-      ].join(" · ")
-    button.style.display = "block"
-    button.style.margin = "0.5rem 0"
-    button.onclick = () => openRecord(entry)
-    list.append(button)
+      ].join(" · ");
+    button.onclick = () => openRecord(entry);
+    list.append(button);
   }
 }
 
 async function openRecord(entry) {
-  selected = entry.name
-  controls.replaceChildren()
+  selected = entry.name;
+  controls.replaceChildren();
   try {
-    const record = await request("/" + entry.name)
-    if (selected !== entry.name) return
-    acknowledged.add(entry.name)
-    updateBadge()
-    renderList()
+    const record = await request("/" + entry.name);
+    if (selected !== entry.name) return;
+    acknowledged.add(entry.name);
+    updateBadge();
+    renderList();
     message.textContent =
       (record.name || "Без імені") +
       "\n\n" +
       record.message +
       "\n\n" +
-      (record.createdAt ? time.format(record.createdAt) + " (Київ)" : "Час невідомий") +
+      (record.createdAt
+        ? time.format(record.createdAt) + " (Київ)"
+        : "Час невідомий") +
       "\n" +
-      [decisionName[record.decision], record.category].filter(Boolean).join(" · ") +
+      [decisionName[record.decision], record.category]
+        .filter(Boolean)
+        .join(" · ") +
       (record.replies || [])
         .map(
           (reply) =>
             "\n\n" +
-            (reply.visibility === "private" ? "Приватна відповідь" : "Публічна відповідь") +
+            (reply.visibility === "private"
+              ? "Приватна відповідь"
+              : "Публічна відповідь") +
             ": " +
             reply.text,
         )
-        .join("")
-    message.hidden = false
-    const work = record.work
-    let legacyFields
+        .join("");
+    message.hidden = false;
+    const work = record.work;
+    let legacyFields;
     if (work) {
-      const link = document.createElement("a")
+      const link = document.createElement("a");
       link.href =
         "https://anastasiasokolova647-tech.github.io/books-wiki/" +
-        work.slug.split("/").map(encodeURIComponent).join("/")
-      link.textContent = work.title + " · " + work.type + " · " + work.id
-      controls.append(link, document.createElement("br"))
+        work.slug.split("/").map(encodeURIComponent).join("/");
+      link.textContent = work.title + " · " + work.type + " · " + work.id;
+      controls.append(link, document.createElement("br"));
     } else {
-      const slug = document.createElement("input")
-      slug.placeholder = "Шлях твору в Чайній"
-      const title = document.createElement("input")
-      title.placeholder = "Назва твору"
-      const type = document.createElement("select")
+      const slug = document.createElement("input");
+      slug.placeholder = "Шлях твору в Чайній";
+      const title = document.createElement("input");
+      title.placeholder = "Назва твору";
+      const type = document.createElement("select");
       for (const [value, label] of [
         ["video", "Відео"],
         ["poem", "Вірш"],
         ["excerpt", "Уривок"],
         ["illustration", "Ілюстрація"],
       ])
-        type.add(new Option(label, value))
-      const id = document.createElement("input")
-      id.placeholder = "ID відео YouTube (для відео)"
-      for (const field of [slug, title, id]) field.setAttribute("aria-label", field.placeholder)
-      type.setAttribute("aria-label", "Тип твору")
-      controls.append(slug, title, type, id, document.createElement("br"))
+        type.add(new Option(label, value));
+      const id = document.createElement("input");
+      id.placeholder = "ID відео YouTube (для відео)";
+      for (const field of [slug, title, id])
+        field.setAttribute("aria-label", field.placeholder);
+      type.setAttribute("aria-label", "Тип твору");
+      const fields = document.createElement("section");
+      fields.className = "comment-link-fields";
+      const heading = document.createElement("h2");
+      heading.textContent = "Прив’язати коментар до твору";
+      const hint = document.createElement("p");
+      hint.textContent =
+        "Стара форма не зберегла адресу твору. Вкажіть її, щоб коментар з’явився на потрібній сторінці.";
+      fields.append(heading, hint);
+      for (const [caption, field] of [
+        ["Посилання або шлях твору в Чайній", slug],
+        ["Назва твору", title],
+        ["Тип твору", type],
+        ["ID YouTube (лише для відео)", id],
+      ]) {
+        const label = document.createElement("label");
+        label.textContent = caption;
+        label.append(field);
+        fields.append(label);
+      }
+      controls.append(fields);
       legacyFields = () => {
         const path = decodeURIComponent(
           slug.value
             .trim()
-            .replace(/^https:\/\/anastasiasokolova647-tech\.github\.io\/books-wiki\//, "")
+            .replace(
+              /^https:\/\/anastasiasokolova647-tech\.github\.io\/books-wiki\//,
+              "",
+            )
             .replace(/^\/+|\/+$/g, ""),
-        )
+        );
         return {
           slug: path,
           title: title.value.trim(),
           type: type.value,
           id: type.value === "video" ? id.value.trim() : path,
-        }
-      }
+        };
+      };
     }
     function action(label, method, payload) {
-      const button = document.createElement("button")
-      button.type = "button"
-      button.textContent = label
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      if (method === "DELETE") button.dataset.action = "delete";
+      if (label === "Схвалити й опублікувати")
+        button.dataset.action = "approve";
       button.onclick = async () => {
-        if (method === "DELETE" && !confirm("Видалити цей коментар назавжди?")) return
-        for (const control of controls.querySelectorAll("button")) control.disabled = true
+        if (method === "DELETE" && !confirm("Видалити цей коментар назавжди?"))
+          return;
+        for (const control of controls.querySelectorAll("button"))
+          control.disabled = true;
         try {
-          await request("/" + entry.name, key, method, payload?.())
+          await request("/" + entry.name, key, method, payload?.());
           if (method === "DELETE") {
-            selected = null
-            message.hidden = true
-            controls.replaceChildren()
+            selected = null;
+            message.hidden = true;
+            controls.replaceChildren();
           }
-          await refresh()
-          if (method !== "DELETE") await openRecord(entry)
+          await refresh();
+          if (method !== "DELETE") await openRecord(entry);
         } catch {
           status.textContent =
-            "Дію не виконано. Для старого коментаря перевірте прив’язку до твору."
-          for (const control of controls.querySelectorAll("button")) control.disabled = false
+            "Дію не виконано. Для старого коментаря перевірте прив’язку до твору.";
+          for (const control of controls.querySelectorAll("button"))
+            control.disabled = false;
         }
-      }
-      controls.append(button)
+      };
+      controls.append(button);
     }
     if (record.decision !== "allow" || !work)
       action("Схвалити й опублікувати", "PATCH", () => ({
         action: "approve",
         work: legacyFields?.(),
-      }))
+      }));
     if (record.decision !== "block")
-      action("Приховати / відхилити", "PATCH", () => ({ action: "hide" }))
-    action("Видалити", "DELETE")
+      action("Приховати / відхилити", "PATCH", () => ({ action: "hide" }));
+    action("Видалити", "DELETE");
     if (record.canReplyPrivately || (record.decision === "allow" && work)) {
-      const reply = document.createElement("textarea")
-      reply.placeholder = "Відповідь авторки"
-      reply.setAttribute("aria-label", reply.placeholder)
-      reply.maxLength = 1500
-      controls.append(document.createElement("br"), reply)
-      const respond = (visibility) => ({ action: "reply", visibility, text: reply.value })
+      const reply = document.createElement("textarea");
+      reply.placeholder = "Відповідь авторки";
+      reply.setAttribute("aria-label", reply.placeholder);
+      reply.maxLength = 1500;
+      controls.append(document.createElement("br"), reply);
+      const respond = (visibility) => ({
+        action: "reply",
+        visibility,
+        text: reply.value,
+      });
       if (record.decision === "allow" && work)
-        action("Відповісти публічно", "PATCH", () => respond("public"))
-      if (record.canReplyPrivately) action("Відповісти приватно", "PATCH", () => respond("private"))
+        action("Відповісти публічно", "PATCH", () => respond("public"));
+      if (record.canReplyPrivately)
+        action("Відповісти приватно", "PATCH", () => respond("private"));
     }
   } catch {
-    status.textContent = "Не вдалося відкрити коментар."
+    status.textContent = "Не вдалося відкрити коментар.";
   }
 }
 read.addEventListener("click", () => {
-  if (latest[0]) void openRecord(latest[0])
-})
+  if (latest[0]) void openRecord(latest[0]);
+});
