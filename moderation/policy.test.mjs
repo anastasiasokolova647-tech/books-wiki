@@ -222,3 +222,62 @@ test("holds the standalone dismissive feedback without screening out the word in
   const ai = { run: async () => ({ response: { decision: "allow", category: null } }) }
   assert.equal((await classify(ai, "Вони назвали мої почуття словом «фігня»")).decision, "allow")
 })
+
+test("author remember cookie is origin-bound for mutations and revoked on logout or key rotation", async () => {
+  const origin = "https://tea.example"
+  const api = origin + "/api/tea-moderation/"
+  const values = new Map()
+  const env = {
+    TEA_ADMIN: "test-admin",
+    TEA_JOURNAL: {
+      put: async (key, value) => values.set(key, value),
+      get: async (key) => values.get(key) ?? null,
+      delete: async (key) => values.delete(key),
+      list: async () => ({ keys: [], list_complete: true }),
+    },
+  }
+  const session = (input, requestOrigin = origin, cookie = "") =>
+    worker.fetch(
+      new Request(api + "author-session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Origin: requestOrigin, Cookie: cookie },
+        body: JSON.stringify(input),
+      }),
+      env,
+    )
+  assert.equal((await session({ action: "login", key: "wrong" })).status, 403)
+  assert.equal(
+    (await session({ action: "login", key: env.TEA_ADMIN }, "https://other.example")).status,
+    403,
+  )
+  const transient = await session({ action: "login", key: env.TEA_ADMIN })
+  assert.doesNotMatch(transient.headers.get("Set-Cookie"), /Max-Age/)
+  const result = await session({ action: "login", key: env.TEA_ADMIN, remember: true })
+  const header = result.headers.get("Set-Cookie")
+  assert.match(
+    header,
+    /^__Host-tea_author=[a-f0-9]{64}; Path=\/; Secure; HttpOnly; SameSite=Strict; Max-Age=2592000$/,
+  )
+  const cookie = header.split(";")[0]
+  const archive = (environment = env) =>
+    worker.fetch(new Request(api + "journal", { headers: { Cookie: cookie } }), environment)
+  assert.equal((await archive()).status, 200)
+  assert.equal((await archive({ ...env, TEA_ADMIN: "rotated-admin" })).status, 403)
+  assert.equal(
+    (
+      await worker.fetch(
+        new Request(api + "journal/feedback:" + crypto.randomUUID(), {
+          method: "DELETE",
+          headers: { Cookie: cookie },
+        }),
+        env,
+      )
+    ).status,
+    403,
+  )
+  assert.match(
+    (await session({ action: "logout" }, origin, cookie)).headers.get("Set-Cookie"),
+    /Max-Age=0/,
+  )
+  assert.equal((await archive()).status, 403)
+})

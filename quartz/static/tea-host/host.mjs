@@ -5,7 +5,11 @@ const read = byId("read")
 const message = byId("message")
 const status = byId("status")
 const api = "/api/tea-moderation/journal"
-let key = ""
+const sessionApi = "/api/tea-moderation/author-session"
+const loginButton = login.querySelector('button[type="submit"]')
+const welcome = status.textContent
+let signedIn = false
+let generation = 0
 let latest = []
 let acknowledged
 let previousCount = 0
@@ -23,11 +27,10 @@ const decisionName = {
   pending: "Очікує перевірки",
 }
 
-async function request(suffix = "", token = key, method = "GET", body) {
+async function request(suffix = "", method = "GET", body) {
   const response = await fetch(api + suffix, {
     method,
     headers: {
-      Authorization: "Bearer " + token,
       ...(body ? { "Content-Type": "application/json" } : {}),
     },
     body: body && JSON.stringify(body),
@@ -50,10 +53,11 @@ function updateBadge() {
   previousCount = count
 }
 
-async function refresh() {
+async function refresh({ initial = false } = {}) {
   if (refreshing) return
   refreshing = true
   clearTimeout(timer)
+  const attempt = generation
   try {
     const entries = []
     let suffix = ""
@@ -63,6 +67,8 @@ async function refresh() {
       suffix =
         !page.list_complete && page.cursor ? "?cursor=" + encodeURIComponent(page.cursor) : ""
     } while (suffix)
+    if (attempt !== generation) return
+    signedIn = true
     latest = entries
     acknowledged ??= new Set()
     updateBadge()
@@ -72,27 +78,76 @@ async function refresh() {
     byId("inbox").hidden = false
     status.textContent = "Оновлюється автоматично, поки вкладка відкрита."
   } catch (error) {
+    if (attempt !== generation) return
     if (error.message === "403") {
-      key = ""
+      signedIn = false
       login.hidden = false
       byId("inbox").hidden = true
-      status.textContent = "Ключ не підійшов або доступ до журналу ще не налаштовано."
+      status.textContent = initial ? welcome : "Доступ завершився. Увійдіть знову."
     } else {
       status.textContent = "Не вдалося перевірити нові відгуки. Спробую ще раз."
     }
   } finally {
     refreshing = false
-    if (key) timer = setTimeout(refresh, 30000)
+    if (signedIn && attempt === generation) timer = setTimeout(refresh, 30000)
   }
 }
 
-login.addEventListener("submit", (event) => {
+async function session(data) {
+  const response = await fetch(sessionApi, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+    signal: AbortSignal.timeout(10000),
+  })
+  if (!response.ok) throw Error(String(response.status))
+}
+
+login.addEventListener("submit", async (event) => {
   event.preventDefault()
-  if (key) return
-  clearTimeout(timer)
-  key = byId("key").value.trim()
-  byId("key").value = ""
-  if (key) void refresh()
+  if (signedIn || loginButton.disabled) return
+  const field = byId("key")
+  const key = field.value.trim()
+  if (!key) return
+  field.value = ""
+  loginButton.disabled = true
+  try {
+    await session({ action: "login", key, remember: byId("remember").checked })
+    await refresh()
+  } catch (error) {
+    status.textContent =
+      error.message === "403" ? "Ключ не підійшов." : "Не вдалося увійти. Спробуйте ще раз."
+  } finally {
+    loginButton.disabled = false
+  }
+})
+
+byId("logout").addEventListener("click", async (event) => {
+  const button = event.currentTarget
+  button.disabled = true
+  try {
+    await session({ action: "logout" })
+    generation++
+    signedIn = false
+    clearTimeout(timer)
+    latest = []
+    selected = null
+    acknowledged = undefined
+    previousCount = 0
+    document.title = "Кімната автора · Чай опівночі"
+    list.replaceChildren()
+    controls.replaceChildren()
+    message.textContent = ""
+    message.hidden = true
+    byId("inbox").hidden = true
+    login.hidden = false
+    status.textContent = welcome
+    byId("key").focus()
+  } catch {
+    status.textContent = "Не вдалося вийти. Спробуйте ще раз."
+  } finally {
+    button.disabled = false
+  }
 })
 
 byId("seen").addEventListener("click", () => {
@@ -272,7 +327,7 @@ async function openRecord(entry) {
         if (method === "DELETE" && !confirm("Видалити цей коментар назавжди?")) return
         for (const control of controls.querySelectorAll("button")) control.disabled = true
         try {
-          await request("/" + entry.name, key, method, payload?.())
+          await request("/" + entry.name, method, payload?.())
           if (method === "DELETE") {
             selected = null
             message.hidden = true
@@ -318,3 +373,5 @@ async function openRecord(entry) {
 read.addEventListener("click", () => {
   if (latest[0]) void openRecord(latest[0])
 })
+
+void refresh({ initial: true })

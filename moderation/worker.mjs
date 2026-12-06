@@ -88,14 +88,69 @@ async function submit(request, env, json) {
   return json({ status: "accepted", id })
 }
 
-async function journal(request, env, url, json) {
+const cookieName = "__Host-tea_author"
+const cookieAttrs = "; Path=/; Secure; HttpOnly; SameSite=Strict"
+const cookieToken = (request) =>
+  request.headers.get("Cookie")?.match(/(?:^|; *)__Host-tea_author=([a-f0-9]{64})(?:;|$)/)?.[1]
+const sessionKey = async (env, token) =>
+  "author-session:" + (await digest(JSON.stringify([env.TEA_ADMIN, token])))
+
+async function authorSession(request, env, url, headers, json) {
+  // Auth cookies are issued and revoked only by this origin's author room.
   if (
-    !(await sameSecret(
-      request.headers.get("Authorization"),
-      env.TEA_ADMIN && "Bearer " + env.TEA_ADMIN,
-    ))
+    request.method !== "POST" ||
+    request.headers.get("Origin") !== url.origin ||
+    request.headers.get("Content-Type")?.split(";")[0] !== "application/json"
   )
     return json({}, 403)
+  if (!env.TEA_JOURNAL || !env.TEA_ADMIN) return json({}, 503)
+  let input
+  try {
+    input = JSON.parse(await body(request, 4096))
+  } catch {
+    return json({}, 400)
+  }
+  if (input?.action === "logout") {
+    const token = cookieToken(request)
+    if (token) await env.TEA_JOURNAL.delete(await sessionKey(env, token))
+    headers.set("Set-Cookie", cookieName + "=" + cookieAttrs + "; Max-Age=0")
+    return json({ status: "signed-out" })
+  }
+  if (
+    input?.action !== "login" ||
+    typeof input.key !== "string" ||
+    !(await sameSecret(input.key, env.TEA_ADMIN))
+  )
+    return json({}, 403)
+  const prior = cookieToken(request)
+  if (prior) await env.TEA_JOURNAL.delete(await sessionKey(env, prior))
+  const token = Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("")
+  const ttl = input.remember === true ? 30 * 86400 : 12 * 3600
+  await env.TEA_JOURNAL.put(await sessionKey(env, token), String(Date.now() + ttl * 1000), {
+    expirationTtl: ttl,
+  })
+  headers.set(
+    "Set-Cookie",
+    cookieName + "=" + token + cookieAttrs + (input.remember === true ? "; Max-Age=" + ttl : ""),
+  )
+  return json({ status: "signed-in" })
+}
+
+async function authorAllowed(request, env, url) {
+  if (!env.TEA_ADMIN) return false
+  if (request.headers.has("Authorization"))
+    return sameSecret(request.headers.get("Authorization"), "Bearer " + env.TEA_ADMIN)
+  if (request.method !== "GET" && request.headers.get("Origin") !== url.origin) return false
+  const token = cookieToken(request)
+  if (!token || !env.TEA_JOURNAL) return false
+  const expires = await env.TEA_JOURNAL.get(await sessionKey(env, token))
+  return Number(expires) > Date.now()
+}
+
+async function journal(request, env, url, json) {
+  if (!(await authorAllowed(request, env, url))) return json({}, 403)
   if (!env.TEA_JOURNAL) return json({}, 503)
   const key = url.pathname.slice((api + "/journal/").length)
   if (url.pathname === api + "/journal" && request.method === "GET") {
@@ -199,6 +254,8 @@ export default {
     try {
       if (url.pathname === api + "/facebook") return await facebook(request, env, body)
       if (!allowed) return json({}, 403)
+      if (url.pathname === api + "/author-session")
+        return await authorSession(request, env, url, headers, json)
       if (url.pathname === api + "/comments" && request.method === "GET") {
         if (!env.TEA_JOURNAL) return json({}, 503)
         const work = workOf(Object.fromEntries(url.searchParams))

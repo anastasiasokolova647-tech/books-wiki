@@ -93,6 +93,16 @@
       overflow-wrap: anywhere;
       font: inherit;
     }
+    .remember-choice {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      margin-block: 0.85rem;
+    }
+    .remember-choice input {
+      margin: 0;
+      accent-color: #efc497;
+    }
     #status {
       color: #c3cfdd;
       margin-bottom: 1.25rem;
@@ -191,12 +201,17 @@
     <form id="login">
       <label for="key">Ключ адміністратора</label>
       <input id="key" type="password" required autocomplete="off" />
+      <label class="remember-choice">
+        <input id="remember" type="checkbox" />
+        Запам’ятати мене в цьому браузері
+      </label>
       <button type="submit">Увійти</button>
     </form>
     <p id="status" role="status">Залиш цю вкладку відкритою, щоб бачити нові відгуки.</p>
     <section id="inbox" hidden>
       <p><strong id="badge" aria-live="polite">Нових відгуків: 0</strong></p>
       <div class="inbox-toolbar">
+        <button id="logout" type="button">Вийти</button>
         <button id="seen" type="button">Позначити як переглянуті</button>
         <button id="read" type="button" hidden>Відкрити найсвіжіший</button>
       </div>
