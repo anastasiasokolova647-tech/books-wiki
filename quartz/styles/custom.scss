@@ -411,3 +411,22 @@ body[data-slug="index"] .article-title {
     padding-left: 0;
   }
 }
+
+.tea-folder-list-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-block: 1rem 1.5rem;
+  color: var(--dark);
+
+  button {
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--secondary);
+    border-radius: 1rem;
+    background: var(--light);
+    color: var(--dark);
+    font: inherit;
+    cursor: pointer;
+  }
+}
