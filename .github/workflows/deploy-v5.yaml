@@ -73,7 +73,7 @@ jobs:
 
       - name: Bundle feedback moderation
         run: |
-          node --test moderation/policy.test.mjs
+          node --test moderation/policy.test.mjs tests/feedback-comments.test.cjs
           npx esbuild moderation/worker.mjs --bundle --format=esm --outfile=public/_worker.js
           echo '{"version":1,"include":["/api/tea-moderation/*"],"exclude":[]}' > public/_routes.json
 

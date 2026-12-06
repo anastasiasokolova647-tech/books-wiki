@@ -23,12 +23,25 @@ function teaReceiptKey(work) {
 }
 
 function teaReceipts(work) {
-  try { return JSON.parse(localStorage.getItem(teaReceiptKey(work)) || "[]") }
+  try {
+    const receipts = JSON.parse(localStorage.getItem(teaReceiptKey(work)) || "[]")
+    return Array.isArray(receipts) ? receipts.filter(receipt => receipt && typeof receipt.id === "string" && typeof receipt.receipt === "string") : []
+  }
   catch { return [] }
 }
 
-function teaMountComments(parent, work) {
+function teaCommentWorks(videoIds = []) {
+  const page = teaWork()
+  return [
+    ...["excerpt", "poem", "illustration"].map(type => ({ ...page, type })),
+    ...videoIds.map(id => teaWork(id)),
+  ]
+}
+
+function teaMountComments(parent, works) {
   const endpoint = TEA_FEEDBACK_BASE + "/api/tea-moderation/"
+  const sources = Array.from(new Map(works.map(work => [work.type + ":" + work.id, work])).values())
+    .map(work => ({ work, cursor: null, comments: [] }))
   const section = document.createElement("section")
   section.className = "tea-feedback-card"
   const heading = document.createElement("h2")
@@ -43,8 +56,8 @@ function teaMountComments(parent, work) {
   more.hidden = true
   section.append(heading, controls, list, more)
   parent.append(section)
-  let cursor = null
   let generation = 0
+  let privateReplies = []
   function line(container, text) {
     const p = document.createElement("p")
     p.textContent = text
@@ -54,34 +67,58 @@ function teaMountComments(parent, work) {
     if (!TEA_FEEDBACK_BASE && location.hostname.endsWith(".github.io")) return
     const request = ++generation
     try {
-      const query = new URLSearchParams(work)
-      if (append && cursor) query.set("cursor", cursor)
-      const response = await fetch(endpoint + "comments?" + query, { cache: "no-store" })
-      if (!response.ok) throw Error()
-      const result = await response.json()
+      const targets = append ? sources.filter(source => source.cursor) : sources
+      const results = await Promise.allSettled(targets.map(async source => {
+        const query = new URLSearchParams(source.work)
+        if (append) query.set("cursor", source.cursor)
+        const response = await fetch(endpoint + "comments?" + query, {
+          cache: "no-store", signal: AbortSignal.timeout(10000),
+        })
+        if (!response.ok) throw Error()
+        const result = await response.json()
+        if (!Array.isArray(result.comments)) throw Error()
+        return result
+      }))
       if (request !== generation || !section.isConnected) return
-      if (!append) list.replaceChildren()
-      for (const comment of result.comments) {
+      let failed = false
+      results.forEach((result, index) => {
+        if (result.status === "rejected") { failed = true; return }
+        const source = targets[index]
+        source.comments = append ? [...source.comments, ...result.value.comments] : result.value.comments
+        source.cursor = result.value.cursor
+      })
+      if (!append) {
+        const receipts = Array.from(new Map(sources.flatMap(source => teaReceipts(source.work))
+          .map(receipt => [receipt.id, receipt])).values())
+        const replies = await Promise.all(receipts.map(async receipt => {
+          try {
+            const response = await fetch(endpoint + "replies", {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(receipt), signal: AbortSignal.timeout(10000),
+            })
+            return response.ok ? (await response.json()).replies : []
+          } catch { return [] }
+        }))
+        if (request !== generation || !section.isConnected) return
+        privateReplies = replies.flat()
+      }
+      const comments = Array.from(new Map(sources.flatMap(source => source.comments)
+        .map(comment => [comment.id, comment])).values())
+        .sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id))
+      list.replaceChildren()
+      for (const comment of comments) {
         const item = document.createElement("div")
         line(item, comment.name)
         line(item, comment.message)
         for (const reply of comment.replies) line(item, "Авторка: " + reply.text)
         list.append(item)
       }
-      if (!append) {
-        for (const receipt of teaReceipts(work)) {
-          const response = await fetch(endpoint + "replies", {
-            method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(receipt),
-          }).catch(() => null)
-          if (!response?.ok || request !== generation) continue
-          const data = await response.json()
-          if (request !== generation) return
-          for (const reply of data.replies) line(list, "Приватна відповідь авторки: " + reply.text)
-        }
-      }
-      cursor = result.cursor
-      more.hidden = !cursor
+      for (const reply of privateReplies) line(list, "Приватна відповідь авторки: " + reply.text)
+      if (failed) line(list, results.every(result => result.status === "rejected")
+        ? "Коментарі тимчасово недоступні."
+        : "Частину коментарів не вдалося оновити. Спробуйте ще раз.")
+      else if (!comments.length && !privateReplies.length) line(list, "Коментарів поки немає.")
+      more.hidden = !sources.some(source => source.cursor)
     } catch {
       if (request === generation && !append) {
         list.replaceChildren()
@@ -361,7 +398,7 @@ function teaLoadYoutubeApi() {
   return window.__teaYoutubeApiPromise
 }
 
-function teaPlaceVideo(link, videoId, index) {
+function teaPlaceVideo(link, videoId, index, refreshComments) {
   const article = link.closest("article")
   if (!article) return null
 
@@ -397,7 +434,7 @@ function teaPlaceVideo(link, videoId, index) {
   const feedback = teaVideoFeedbackCard()
   block.append(frameWrap, feedback, beneath)
   const work = teaWork(videoId)
-  teaBindFeedbackCard(feedback, work, teaMountComments(block, work))
+  teaBindFeedbackCard(feedback, work, refreshComments)
 
   const paragraph = link.closest("p")
   const anchor = paragraph && article.contains(paragraph) ? paragraph : link
@@ -448,6 +485,8 @@ function setupTeaFeedbackCards() {
     .filter((item) => item.id && !item.link.classList.contains("tea-original-video") && !item.link.closest(".tea-video-block"))
 
   const videos = new Set()
+  let refreshComments = () => Promise.resolve()
+  const refresh = () => refreshComments()
   for (const frame of article.querySelectorAll("iframe[src]")) {
     const id = teaYoutubeId(frame.src)
     if (!id || videos.has(id) || frame.closest(".tea-video-block")) continue
@@ -458,19 +497,19 @@ function setupTeaFeedbackCards() {
     panel.append(card)
     frame.after(panel)
     const work = teaWork(id)
-    teaBindFeedbackCard(card, work, teaMountComments(panel, work))
+    teaBindFeedbackCard(card, work, refresh)
   }
   for (const { link, id } of youtubeLinks) {
     if (videos.has(id)) continue
     videos.add(id)
-    teaPlaceVideo(link, id, videos.size)
+    teaPlaceVideo(link, id, videos.size, refresh)
   }
-  if (videos.size) return
-
-  const card = teaCardFeedback()
-  article.appendChild(card)
-  const work = teaWork()
-  teaBindFeedbackCard(card, work, teaMountComments(article, work))
+  if (!videos.size) {
+    const card = teaCardFeedback()
+    article.appendChild(card)
+    teaBindFeedbackCard(card, teaWork(), refresh)
+  }
+  refreshComments = teaMountComments(article, teaCommentWorks(Array.from(videos)))
 }
 
 setupTeaFeedbackCards()
