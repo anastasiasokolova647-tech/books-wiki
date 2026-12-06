@@ -58,6 +58,8 @@ async function submit(request, env, json) {
   }
   if (!input || typeof input !== "object" || Array.isArray(input))
     return json({ status: "invalid" }, 400)
+  const work = workOf(input.work)
+  if (!work) return json({ status: "work-required" }, 400)
   const name = typeof input.name === "string" ? input.name.trim() : ""
   if (!name || name.length > 60 || /[\u0000-\u001f\u007f@<>]/u.test(name))
     return json({ status: "invalid" }, 400)
@@ -77,8 +79,6 @@ async function submit(request, env, json) {
     outcome = { decision: "pending", category: null }
   }
   const id = crypto.randomUUID()
-  const work = workOf(input.work)
-  if (input.work && !work) return json({ status: "invalid" }, 400)
   const receipt =
     typeof input.receipt === "string" && /^[a-f0-9]{64}$/.test(input.receipt)
       ? await digest(input.receipt)

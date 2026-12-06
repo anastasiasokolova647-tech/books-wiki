@@ -136,6 +136,17 @@ test("server keeps blocked, ambiguous and failed decisions private; admin can re
         receipt,
       }),
     })
+  const noWork = await worker.fetch(
+    new Request(url + "feedback", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "192.0.2.1" },
+      body: JSON.stringify({ name: "Тест", impressions: "Legacy form" }),
+    }),
+    env,
+  )
+  assert.equal(noWork.status, 400)
+  assert.deepEqual(await noWork.json(), { status: "work-required" })
+  assert.equal(records.size, 0)
   const ids = {}
   for (const expected of ["block", "review", "pending", "allow"]) {
     decision = expected === "pending" ? "failure" : expected

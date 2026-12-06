@@ -307,6 +307,10 @@ function teaBindFeedbackCard(card, work, refresh) {
         body: JSON.stringify(payload),
       })
       const result = await response.json()
+      if (result.status === "work-required") {
+        if (status) status.textContent = "Оновіть сторінку твору й надішліть коментар ще раз."
+        return
+      }
       if (response.ok && ["accepted", "withheld"].includes(result.status)) {
         if (result.id) {
           try {
