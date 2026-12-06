@@ -8,7 +8,94 @@ const FeedbackCards: QuartzComponentConstructor = () => {
   Component.afterDOMLoaded = `
 const TEA_FEEDBACK_BASE = ${JSON.stringify(process.env.TEA_FEEDBACK_BASE || "")}
 const teaRules = location.hostname.endsWith(".github.io") ? "/books-wiki/rules/" : "/rules/"
-const teaNotice = "<p class='tea-feedback-privacy'>Текст відповіді автоматично перевіряє Cloudflare Workers AI. Відповіді не публікуються. Не додавайте приватних даних. <a href='" + teaRules + "'>Тут бережуть одне одного</a>.</p>"
+const teaNotice = "<p class='tea-feedback-privacy'>Коментар може бути опублікований. Не додавайте приватних даних. <a href='" + teaRules + "'>Правила простору</a>.</p>"
+
+function teaWork(videoId) {
+  let slug = document.body.dataset.slug || ""
+  try { slug = decodeURIComponent(slug) } catch {}
+  const type = videoId ? "video" : slug.includes("поезія") ? "poem" :
+    document.querySelector("article figure img") ? "illustration" : "excerpt"
+  return { id: videoId || slug, slug, type, title: teaPageTitle() }
+}
+
+function teaReceiptKey(work) {
+  return "tea-comment-receipts:" + work.type + ":" + work.id
+}
+
+function teaReceipts(work) {
+  try { return JSON.parse(localStorage.getItem(teaReceiptKey(work)) || "[]") }
+  catch { return [] }
+}
+
+function teaMountComments(parent, work) {
+  const endpoint = TEA_FEEDBACK_BASE + "/api/tea-moderation/"
+  const section = document.createElement("section")
+  section.className = "tea-feedback-card"
+  const heading = document.createElement("h2")
+  heading.textContent = "Коментарі"
+  const list = document.createElement("div")
+  const controls = document.createElement("button")
+  controls.type = "button"
+  controls.textContent = "Оновити коментарі"
+  const more = document.createElement("button")
+  more.type = "button"
+  more.textContent = "Ще коментарі"
+  more.hidden = true
+  section.append(heading, controls, list, more)
+  parent.append(section)
+  let cursor = null
+  let generation = 0
+  function line(container, text) {
+    const p = document.createElement("p")
+    p.textContent = text
+    container.append(p)
+  }
+  async function load(append = false) {
+    if (!TEA_FEEDBACK_BASE && location.hostname.endsWith(".github.io")) return
+    const request = ++generation
+    try {
+      const query = new URLSearchParams(work)
+      if (append && cursor) query.set("cursor", cursor)
+      const response = await fetch(endpoint + "comments?" + query, { cache: "no-store" })
+      if (!response.ok) throw Error()
+      const result = await response.json()
+      if (request !== generation || !section.isConnected) return
+      if (!append) list.replaceChildren()
+      for (const comment of result.comments) {
+        const item = document.createElement("div")
+        line(item, comment.name)
+        line(item, comment.message)
+        for (const reply of comment.replies) line(item, "Авторка: " + reply.text)
+        list.append(item)
+      }
+      if (!append) {
+        for (const receipt of teaReceipts(work)) {
+          const response = await fetch(endpoint + "replies", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(receipt),
+          }).catch(() => null)
+          if (!response?.ok || request !== generation) continue
+          const data = await response.json()
+          if (request !== generation) return
+          for (const reply of data.replies) line(list, "Приватна відповідь авторки: " + reply.text)
+        }
+      }
+      cursor = result.cursor
+      more.hidden = !cursor
+    } catch {
+      if (request === generation && !append) {
+        list.replaceChildren()
+        line(list, "Коментарі тимчасово недоступні.")
+      }
+    }
+  }
+  controls.onclick = () => void load()
+  more.onclick = () => void load(true)
+  void load()
+  const timer = window.setInterval(() => { if (section.isConnected && !document.hidden) void load() }, 30000)
+  window.addCleanup?.(() => clearInterval(timer))
+  return load
+}
 
 function teaPageTitle() {
   return (
@@ -145,15 +232,10 @@ function teaRevealFeedback(card) {
 }
 
 function teaFinishFeedback(card) {
-  card.innerHTML =
-    "<div class='tea-feedback-thanks' role='status'>" +
-      "<span aria-hidden='true'>♡</span>" +
-      "<h2>Дякую, що поділилися. Ваш коментар безцінний.</h2>" +
-      "<p>Нехай те, що відгукнулося, ще трохи побуде поруч.</p>" +
-    "</div>"
+  card.innerHTML = "<p class='tea-feedback-thanks' role='status'>Дякую за ваш коментар.</p>"
 }
 
-function teaBindFeedbackCard(card) {
+function teaBindFeedbackCard(card, work, refresh) {
   if (!card || card.dataset.feedbackReady === "true") return
   card.dataset.feedbackReady = "true"
 
@@ -213,6 +295,9 @@ function teaBindFeedbackCard(card) {
     }
     if (status) status.textContent = ""
 
+    payload.work = work
+    payload.receipt = Array.from(crypto.getRandomValues(new Uint8Array(32)),
+      byte => byte.toString(16).padStart(2, "0")).join("")
     try {
       const path = "/api/tea-moderation/feedback"
       if (!TEA_FEEDBACK_BASE && location.hostname.endsWith(".github.io")) throw new Error()
@@ -222,10 +307,16 @@ function teaBindFeedbackCard(card) {
         body: JSON.stringify(payload),
       })
       const result = await response.json()
-      if (response.ok && result.status === "accepted") {
+      if (response.ok && ["accepted", "withheld"].includes(result.status)) {
+        if (result.id) {
+          try {
+            localStorage.setItem(teaReceiptKey(work), JSON.stringify([
+              ...teaReceipts(work), { id: result.id, receipt: payload.receipt },
+            ]))
+          } catch {}
+        }
         teaFinishFeedback(card)
-      } else if (response.ok && result.status === "withheld") {
-        if (status) status.textContent = "Відповідь отримано для перевірки. Дякуємо!"
+        void refresh()
       } else {
         throw new Error()
       }
@@ -300,8 +391,9 @@ function teaPlaceVideo(link, videoId, index) {
     "</span>"
 
   const feedback = teaVideoFeedbackCard()
-  teaBindFeedbackCard(feedback)
   block.append(frameWrap, feedback, beneath)
+  const work = teaWork(videoId)
+  teaBindFeedbackCard(feedback, work, teaMountComments(block, work))
 
   const paragraph = link.closest("p")
   const anchor = paragraph && article.contains(paragraph) ? paragraph : link
@@ -351,14 +443,30 @@ function setupTeaFeedbackCards() {
     .map((link) => ({ link, id: teaYoutubeId(link.href) }))
     .filter((item) => item.id && !item.link.classList.contains("tea-original-video") && !item.link.closest(".tea-video-block"))
 
-  if (youtubeLinks.length) {
-    youtubeLinks.forEach((item, index) => teaPlaceVideo(item.link, item.id, index))
-    return
+  const videos = new Set()
+  for (const frame of article.querySelectorAll("iframe[src]")) {
+    const id = teaYoutubeId(frame.src)
+    if (!id || videos.has(id) || frame.closest(".tea-video-block")) continue
+    videos.add(id)
+    const panel = document.createElement("section")
+    const card = teaVideoFeedbackCard()
+    card.hidden = false
+    panel.append(card)
+    frame.after(panel)
+    const work = teaWork(id)
+    teaBindFeedbackCard(card, work, teaMountComments(panel, work))
   }
+  for (const { link, id } of youtubeLinks) {
+    if (videos.has(id)) continue
+    videos.add(id)
+    teaPlaceVideo(link, id, videos.size)
+  }
+  if (videos.size) return
 
   const card = teaCardFeedback()
-  teaBindFeedbackCard(card)
   article.appendChild(card)
+  const work = teaWork()
+  teaBindFeedbackCard(card, work, teaMountComments(article, work))
 }
 
 setupTeaFeedbackCards()

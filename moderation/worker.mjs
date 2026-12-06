@@ -3,7 +3,7 @@ import { classify } from "./policy.mjs"
 
 const api = "/api/tea-moderation"
 const fields = ["impressions", "touched", "takeaway", "supported", "recommend"]
-const retention = 7 * 86400
+import { commentKey, publicComments, storeComment, workOf } from "./comments.mjs"
 const digest = async (value) =>
   Array.from(
     new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value))),
@@ -77,12 +77,15 @@ async function submit(request, env, json) {
     outcome = { decision: "pending", category: null }
   }
   const id = crypto.randomUUID()
-  const record = { ...outcome, name, message, expires: Date.now() + retention * 1000 }
-  await env.TEA_JOURNAL.put("feedback:" + id, JSON.stringify(record), {
-    expirationTtl: retention,
-    metadata: { decision: outcome.decision },
-  })
-  return json({ status: outcome.decision === "allow" ? "accepted" : "withheld" })
+  const work = workOf(input.work)
+  if (input.work && !work) return json({ status: "invalid" }, 400)
+  const receipt =
+    typeof input.receipt === "string" && /^[a-f0-9]{64}$/.test(input.receipt)
+      ? await digest(input.receipt)
+      : null
+  const record = { ...outcome, name, message, work, receipt, createdAt: Date.now() }
+  await storeComment(env.TEA_JOURNAL, "feedback:" + id, record, digest)
+  return json({ status: "accepted", id })
 }
 
 async function journal(request, env, url, json) {
@@ -101,28 +104,85 @@ async function journal(request, env, url, json) {
       limit: 30,
       cursor: url.searchParams.get("cursor") || undefined,
     })
-    return json(result)
+    const keys = await Promise.all(
+      result.keys.map(async (entry) => {
+        const record = await env.TEA_JOURNAL.get(entry.name, "json")
+        if (!record || record.decision === "deleted") return null
+        // Legacy feedback lacked work identity and expired after seven days.
+        // Preserve existing records without making any previously private text public.
+        if (!record.createdAt && record.expires) {
+          record.createdAt = record.expires - 604800000
+          delete record.expires
+          await storeComment(env.TEA_JOURNAL, entry.name, record, digest)
+        }
+        return {
+          name: entry.name,
+          metadata: {
+            decision: record.decision,
+            work: record.work || null,
+            name: record.name,
+            message: record.message,
+            createdAt: record.createdAt || (record.expires ? record.expires - 604800000 : null),
+          },
+        }
+      }),
+    )
+    return json({ ...result, keys: keys.filter(Boolean) })
   }
-  if (!/^feedback:[a-f0-9-]{36}$/.test(key)) return json({}, 404)
+  if (!commentKey.test(key)) return json({}, 404)
+  const record = await env.TEA_JOURNAL.get(key, "json")
+  if (!record || record.decision === "deleted") return json({}, 404)
+  if (request.method === "GET") {
+    const { receipt, ...entry } = record
+    return json({
+      ...entry,
+      createdAt: record.createdAt || (record.expires ? record.expires - 604800000 : null),
+      canReplyPrivately: Boolean(receipt),
+    })
+  }
   if (request.method === "DELETE") {
-    await env.TEA_JOURNAL.delete(key)
+    await storeComment(env.TEA_JOURNAL, key, { decision: "deleted" }, digest)
     return json({ status: "deleted" })
   }
-  const record = await env.TEA_JOURNAL.get(key, "json")
-  if (!record) return json({}, 404)
-  if (request.method === "GET") return json(record)
   if (request.method === "PATCH") {
-    const remaining = Math.floor((record.expires - Date.now()) / 1000)
-    if (remaining < 60) return json({}, 410)
-    await env.TEA_JOURNAL.put(
-      key,
-      JSON.stringify({ ...record, decision: "allow", restored: true }),
-      {
-        expirationTtl: remaining,
-        metadata: { decision: "allow" },
-      },
-    )
-    return json({ status: "restored" })
+    let input
+    try {
+      input = JSON.parse((await body(request)) || '{"action":"approve"}')
+    } catch {
+      return json({}, 400)
+    }
+    if (!input || typeof input !== "object") return json({}, 400)
+    if (input.work) {
+      if (record.work || !workOf(input.work)) return json({}, 400)
+      record.work = workOf(input.work)
+    }
+    if (input.action === "approve") {
+      if (!record.work) return json({ status: "work-required" }, 409)
+      record.decision = "allow"
+    } else if (input.action === "hide") {
+      record.decision = "block"
+    } else if (input.action === "reply") {
+      const text = typeof input.text === "string" ? input.text.trim() : ""
+      if (
+        !text ||
+        text.length > 1500 ||
+        (record.replies || []).length >= 30 ||
+        !["private", "public"].includes(input.visibility) ||
+        (input.visibility === "private" && !record.receipt) ||
+        (input.visibility === "public" && record.decision !== "allow")
+      )
+        return json({}, 400)
+      record.replies = [
+        ...(record.replies || []),
+        {
+          text,
+          visibility: input.visibility,
+          createdAt: Date.now(),
+        },
+      ]
+    } else return json({}, 400)
+    await storeComment(env.TEA_JOURNAL, key, record, digest)
+    return json({ status: "updated" })
   }
   return json({}, 405)
 }
@@ -139,6 +199,47 @@ export default {
     try {
       if (url.pathname === api + "/facebook") return await facebook(request, env, body)
       if (!allowed) return json({}, 403)
+      if (url.pathname === api + "/comments" && request.method === "GET") {
+        if (!env.TEA_JOURNAL) return json({}, 503)
+        const work = workOf(Object.fromEntries(url.searchParams))
+        if (!work) return json({}, 400)
+        return json(
+          await publicComments(
+            env.TEA_JOURNAL,
+            work,
+            digest,
+            url.searchParams.get("cursor") || undefined,
+          ),
+        )
+      }
+      if (url.pathname === api + "/replies") {
+        if (request.method === "OPTIONS") {
+          headers.set("Access-Control-Allow-Methods", "POST")
+          headers.set("Access-Control-Allow-Headers", "Content-Type")
+          return new Response(null, { status: 204, headers })
+        }
+        if (request.method !== "POST") return json({}, 405)
+        let input
+        try {
+          input = JSON.parse(await body(request, 1024))
+        } catch {
+          return json({}, 400)
+        }
+        const key = "feedback:" + input?.id
+        if (
+          !commentKey.test(key) ||
+          typeof input?.receipt !== "string" ||
+          !/^[a-f0-9]{64}$/.test(input.receipt)
+        )
+          return json({}, 404)
+        const record = await env.TEA_JOURNAL.get(key, "json")
+        if (!(await sameSecret(record?.receipt, await digest(input.receipt)))) return json({}, 404)
+        return json({
+          replies: (record.replies || [])
+            .filter((reply) => reply.visibility === "private")
+            .map(({ text, createdAt }) => ({ text, createdAt })),
+        })
+      }
       if (url.pathname === api + "/feedback") {
         if (request.method === "OPTIONS") {
           headers.set("Access-Control-Allow-Methods", "POST")

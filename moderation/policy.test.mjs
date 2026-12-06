@@ -109,39 +109,108 @@ test("server keeps blocked, ambiguous and failed decisions private; admin can re
     TEA_ADMIN: "test-admin",
     TEA_JOURNAL: {
       put: async (key, record) => records.set(key, JSON.parse(record)),
+      list: async ({ prefix }) => ({
+        keys: [...records.keys()].filter((key) => key.startsWith(prefix)).map((name) => ({ name })),
+        list_complete: true,
+      }),
       get: async (key) => records.get(key),
       delete: async (key) => records.delete(key),
     },
   }
+  const work = {
+    id: "NTt0Jj3jSwI",
+    type: "video",
+    slug: "сад/морозиво",
+    title: "Найслабшим — морозиво",
+  }
+  const receipt = "ef".repeat(32)
   const request = () =>
     new Request(url + "feedback", {
       method: "POST",
       headers: { "Content-Type": "application/json", "CF-Connecting-IP": "192.0.2.1" },
-      body: JSON.stringify({ name: "Тест", impressions: "Fixture", decision: "allow" }),
+      body: JSON.stringify({
+        name: "Тест",
+        impressions: "Fixture",
+        decision: "allow",
+        work,
+        receipt,
+      }),
     })
+  const ids = {}
   for (const expected of ["block", "review", "pending", "allow"]) {
     decision = expected === "pending" ? "failure" : expected
     category = expected === "allow" ? null : "contempt"
     const response = await worker.fetch(request(), env)
-    assert.deepEqual(await response.json(), {
-      status: expected === "allow" ? "accepted" : "withheld",
-    })
-    assert.equal([...records.values()].at(-1).decision, expected)
+    const payload = await response.json()
+    assert.deepEqual(Object.keys(payload).sort(), ["id", "status"])
+    assert.equal(payload.status, "accepted")
+    ids[expected] = payload.id
+    assert.equal(records.get("feedback:" + payload.id).decision, expected)
   }
-  const id = records.keys().next().value
-  assert.equal((await worker.fetch(new Request(url + "journal/" + id), env)).status, 403)
-  for (const method of ["PATCH", "DELETE"]) {
+  const publicList = async (target = work) => {
     const response = await worker.fetch(
-      new Request(url + "journal/" + id, {
-        method,
-        headers: { Authorization: "Bearer test-admin" },
-      }),
+      new Request(url + "comments?" + new URLSearchParams(target)),
       env,
     )
     assert.equal(response.status, 200)
-    if (method === "PATCH") assert.equal(records.get(id).decision, "allow")
+    assert.equal(response.headers.get("cache-control"), "no-store")
+    return (await response.json()).comments
   }
-  assert.ok(!records.has(id))
+  const admin = (id, method, data, token = "test-admin") =>
+    worker.fetch(
+      new Request(url + "journal/feedback:" + id, {
+        method,
+        headers: { Authorization: "Bearer " + token },
+        body: data && JSON.stringify(data),
+      }),
+      env,
+    )
+  const inbox = (value) =>
+    worker.fetch(
+      new Request(url + "replies", {
+        method: "POST",
+        body: JSON.stringify({ id: ids.review, receipt: value }),
+      }),
+      env,
+    )
+  assert.deepEqual(
+    (await publicList()).map((x) => x.id),
+    [ids.allow],
+  )
+  assert.deepEqual(await publicList({ ...work, id: "RAjT1vc69hc" }), [])
+  assert.equal((await admin(ids.review, "PATCH", { action: "approve" }, "wrong")).status, 403)
+  assert.equal((await admin(ids.review, "PATCH", { action: "approve" })).status, 200)
+  for (const visibility of ["public", "private"]) {
+    assert.equal(
+      (await admin(ids.review, "PATCH", { action: "reply", visibility, text: visibility })).status,
+      200,
+    )
+  }
+  const publicRecord = (await publicList()).find((x) => x.id === ids.review)
+  assert.deepEqual(
+    publicRecord.replies.map((r) => r.text),
+    ["public"],
+  )
+  assert.deepEqual(Object.keys(publicRecord).sort(), [
+    "createdAt",
+    "id",
+    "message",
+    "name",
+    "replies",
+  ])
+  assert.equal((await inbox("aa".repeat(32))).status, 404)
+  assert.deepEqual(
+    (await (await inbox(receipt)).json()).replies.map((r) => r.text),
+    ["private"],
+  )
+  assert.equal((await admin(ids.review, "PATCH", { action: "hide" })).status, 200)
+  assert.deepEqual(
+    (await publicList()).map((x) => x.id),
+    [ids.allow],
+  )
+  assert.equal((await admin(ids.review, "DELETE")).status, 200)
+  assert.equal((await admin(ids.review, "GET")).status, 404)
+  assert.equal((await inbox(receipt)).status, 404)
   assert.equal((await worker.fetch(request(), {})).status, 503)
 })
 

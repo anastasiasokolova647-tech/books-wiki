@@ -10,11 +10,27 @@ let latest = []
 let acknowledged
 let previousCount = 0
 let timer
+let refreshing = false
+const time = new Intl.DateTimeFormat("uk-UA", {
+  timeZone: "Europe/Kyiv",
+  dateStyle: "medium",
+  timeStyle: "medium",
+})
+const decisionName = {
+  allow: "Дозволений",
+  block: "Прихований / відхилений",
+  review: "На перевірці",
+  pending: "Очікує перевірки",
+}
 
-async function request(suffix = "", token = key, method = "GET") {
+async function request(suffix = "", token = key, method = "GET", body) {
   const response = await fetch(api + suffix, {
     method,
-    headers: { Authorization: "Bearer " + token },
+    headers: {
+      Authorization: "Bearer " + token,
+      ...(body ? { "Content-Type": "application/json" } : {}),
+    },
+    body: body && JSON.stringify(body),
     signal: AbortSignal.timeout(10000),
   })
   if (!response.ok) throw Error(String(response.status))
@@ -22,7 +38,9 @@ async function request(suffix = "", token = key, method = "GET") {
 }
 
 function updateBadge() {
-  const count = latest.filter((entry) => !acknowledged.has(entry.name)).length
+  const count = latest.filter(
+    (entry) => entry.metadata?.decision === "allow" && !acknowledged.has(entry.name),
+  ).length
   badge.textContent = "Нових відгуків: " + count
   document.title = (count ? "(" + count + ") " : "") + "Кімната автора · Чай опівночі"
   if (count > previousCount) {
@@ -33,6 +51,9 @@ function updateBadge() {
 }
 
 async function refresh() {
+  if (refreshing) return
+  refreshing = true
+  clearTimeout(timer)
   try {
     const entries = []
     let suffix = ""
@@ -42,7 +63,7 @@ async function refresh() {
       suffix =
         !page.list_complete && page.cursor ? "?cursor=" + encodeURIComponent(page.cursor) : ""
     } while (suffix)
-    latest = entries.sort((a, b) => b.expiration - a.expiration)
+    latest = entries
     acknowledged ??= new Set()
     updateBadge()
     read.hidden = latest.length === 0
@@ -60,6 +81,7 @@ async function refresh() {
       status.textContent = "Не вдалося перевірити нові відгуки. Спробую ще раз."
     }
   } finally {
+    refreshing = false
     if (key) timer = setTimeout(refresh, 30000)
   }
 }
@@ -79,20 +101,71 @@ byId("seen").addEventListener("click", () => {
 })
 
 const list = document.createElement("div")
-read.after(list)
+const filters = document.createElement("div")
+const search = document.createElement("input")
+search.type = "search"
+search.placeholder = "Пошук за твором, іменем або текстом"
+search.setAttribute("aria-label", search.placeholder)
+const statusFilter = document.createElement("select")
+statusFilter.setAttribute("aria-label", "Фільтр за статусом")
+for (const [value, label] of [["", "Усі статуси"], ...Object.entries(decisionName)])
+  statusFilter.add(new Option(label, value))
+const workFilter = document.createElement("select")
+workFilter.setAttribute("aria-label", "Фільтр за твором")
+const sort = document.createElement("select")
+sort.setAttribute("aria-label", "Сортування")
+sort.add(new Option("Спочатку нові", "new"))
+sort.add(new Option("Спочатку давні", "old"))
+filters.append(search, statusFilter, workFilter, sort)
+read.after(filters, list)
+for (const filter of [search, statusFilter, workFilter, sort])
+  filter.addEventListener("input", renderList)
 let selected = null
 const controls = document.createElement("div")
 message.after(controls)
 
 function renderList() {
+  const selectedWork = workFilter.value
+  const works = new Map(
+    latest
+      .filter((entry) => entry.metadata?.work)
+      .map(({ metadata: { work } }) => [work.type + ":" + work.id, work.title]),
+  )
+  workFilter.replaceChildren(new Option("Усі твори", ""), new Option("Без прив’язки", "-"))
+  for (const [id, title] of works) workFilter.add(new Option(title, id))
+  if ([...workFilter.options].some((option) => option.value === selectedWork))
+    workFilter.value = selectedWork
+  const query = search.value.trim().toLowerCase()
+  const rows = latest
+    .filter(({ metadata: data }) => {
+      const work = data.work ? data.work.type + ":" + data.work.id : "-"
+      return (
+        (!workFilter.value || work === workFilter.value) &&
+        (!statusFilter.value || data.decision === statusFilter.value) &&
+        [data.name, data.message, data.work?.title, data.work?.id]
+          .join(" ")
+          .toLowerCase()
+          .includes(query)
+      )
+    })
+    .sort(
+      (a, b) =>
+        (sort.value === "old" ? 1 : -1) *
+        ((a.metadata.createdAt || 0) - (b.metadata.createdAt || 0)),
+    )
   list.replaceChildren()
-  for (const entry of latest) {
+  for (const entry of rows) {
+    const data = entry.metadata
     const button = document.createElement("button")
     button.type = "button"
     button.textContent =
-      (entry.metadata?.decision === "allow" ? "Дозволений" : "На перевірці") +
-      " · " +
-      new Date((entry.expiration - 604800) * 1000).toLocaleString("uk-UA")
+      (!acknowledged.has(entry.name) ? "● " : "") +
+      [
+        data.work?.title || "Без прив’язки",
+        data.name,
+        decisionName[data.decision] || data.decision,
+        data.createdAt ? time.format(data.createdAt) : "Час невідомий",
+      ].join(" · ")
     button.style.display = "block"
     button.style.margin = "0.5rem 0"
     button.onclick = () => openRecord(entry)
@@ -106,35 +179,114 @@ async function openRecord(entry) {
   try {
     const record = await request("/" + entry.name)
     if (selected !== entry.name) return
-    message.textContent = (record.name || "Без імені") + "\n\n" + record.message
+    acknowledged.add(entry.name)
+    updateBadge()
+    renderList()
+    message.textContent =
+      (record.name || "Без імені") +
+      "\n\n" +
+      record.message +
+      "\n\n" +
+      (record.createdAt ? time.format(record.createdAt) + " (Київ)" : "Час невідомий") +
+      "\n" +
+      [decisionName[record.decision], record.category].filter(Boolean).join(" · ") +
+      (record.replies || [])
+        .map(
+          (reply) =>
+            "\n\n" +
+            (reply.visibility === "private" ? "Приватна відповідь" : "Публічна відповідь") +
+            ": " +
+            reply.text,
+        )
+        .join("")
     message.hidden = false
-    for (const [label, method] of [
-      ["Схвалити", "PATCH"],
-      ["Видалити / відхилити", "DELETE"],
-    ]) {
-      if (method === "PATCH" && record.decision === "allow") continue
+    const work = record.work
+    let legacyFields
+    if (work) {
+      const link = document.createElement("a")
+      link.href =
+        "https://anastasiasokolova647-tech.github.io/books-wiki/" +
+        work.slug.split("/").map(encodeURIComponent).join("/")
+      link.textContent = work.title + " · " + work.type + " · " + work.id
+      controls.append(link, document.createElement("br"))
+    } else {
+      const slug = document.createElement("input")
+      slug.placeholder = "Шлях твору в Чайній"
+      const title = document.createElement("input")
+      title.placeholder = "Назва твору"
+      const type = document.createElement("select")
+      for (const [value, label] of [
+        ["video", "Відео"],
+        ["poem", "Вірш"],
+        ["excerpt", "Уривок"],
+        ["illustration", "Ілюстрація"],
+      ])
+        type.add(new Option(label, value))
+      const id = document.createElement("input")
+      id.placeholder = "ID відео YouTube (для відео)"
+      for (const field of [slug, title, id]) field.setAttribute("aria-label", field.placeholder)
+      type.setAttribute("aria-label", "Тип твору")
+      controls.append(slug, title, type, id, document.createElement("br"))
+      legacyFields = () => {
+        const path = decodeURIComponent(
+          slug.value
+            .trim()
+            .replace(/^https:\/\/anastasiasokolova647-tech\.github\.io\/books-wiki\//, "")
+            .replace(/^\/+|\/+$/g, ""),
+        )
+        return {
+          slug: path,
+          title: title.value.trim(),
+          type: type.value,
+          id: type.value === "video" ? id.value.trim() : path,
+        }
+      }
+    }
+    function action(label, method, payload) {
       const button = document.createElement("button")
       button.type = "button"
       button.textContent = label
       button.onclick = async () => {
-        if (method === "DELETE" && !confirm("Видалити цей відгук назавжди?")) return
-        button.disabled = true
+        if (method === "DELETE" && !confirm("Видалити цей коментар назавжди?")) return
+        for (const control of controls.querySelectorAll("button")) control.disabled = true
         try {
-          await request("/" + entry.name, key, method)
-          selected = null
-          message.hidden = true
-          controls.replaceChildren()
-          clearTimeout(timer)
+          await request("/" + entry.name, key, method, payload?.())
+          if (method === "DELETE") {
+            selected = null
+            message.hidden = true
+            controls.replaceChildren()
+          }
           await refresh()
+          if (method !== "DELETE") await openRecord(entry)
         } catch {
-          status.textContent = "Не вдалося виконати дію."
-          button.disabled = false
+          status.textContent =
+            "Дію не виконано. Для старого коментаря перевірте прив’язку до твору."
+          for (const control of controls.querySelectorAll("button")) control.disabled = false
         }
       }
       controls.append(button)
     }
+    if (record.decision !== "allow" || !work)
+      action("Схвалити й опублікувати", "PATCH", () => ({
+        action: "approve",
+        work: legacyFields?.(),
+      }))
+    if (record.decision !== "block")
+      action("Приховати / відхилити", "PATCH", () => ({ action: "hide" }))
+    action("Видалити", "DELETE")
+    if (record.canReplyPrivately || (record.decision === "allow" && work)) {
+      const reply = document.createElement("textarea")
+      reply.placeholder = "Відповідь авторки"
+      reply.setAttribute("aria-label", reply.placeholder)
+      reply.maxLength = 1500
+      controls.append(document.createElement("br"), reply)
+      const respond = (visibility) => ({ action: "reply", visibility, text: reply.value })
+      if (record.decision === "allow" && work)
+        action("Відповісти публічно", "PATCH", () => respond("public"))
+      if (record.canReplyPrivately) action("Відповісти приватно", "PATCH", () => respond("private"))
+    }
   } catch {
-    status.textContent = "Не вдалося відкрити відгук."
+    status.textContent = "Не вдалося відкрити коментар."
   }
 }
 read.addEventListener("click", () => {
