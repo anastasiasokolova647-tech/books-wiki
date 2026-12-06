@@ -23,11 +23,25 @@ export async function publicPrefix(work, digest) {
   return "public:" + (await digest(work.type + ":" + work.id)) + ":"
 }
 
+export function isPublished(record) {
+  return Boolean(
+    record?.work &&
+    record.decision === "allow" &&
+    Number.isSafeInteger(record.publishedAt) &&
+    record.publishedAt > 0,
+  )
+}
+
 export async function storeComment(kv, key, record, digest) {
   await kv.put(key, JSON.stringify(record), {
-    metadata: { decision: record.decision, work: record.work, createdAt: record.createdAt },
+    metadata: {
+      decision: record.decision,
+      work: record.work,
+      createdAt: record.createdAt,
+      publishedAt: record.publishedAt || null,
+    },
   })
-  if (record.work && record.decision === "allow") {
+  if (isPublished(record)) {
     await kv.put((await publicPrefix(record.work, digest)) + key, "1")
   }
 }
@@ -39,11 +53,7 @@ export async function publicComments(kv, work, digest, cursor) {
     page.keys.map(async ({ name }) => {
       const key = name.slice(prefix.length)
       const record = await kv.get(key, "json")
-      if (
-        record?.decision !== "allow" ||
-        record.work?.id !== work.id ||
-        record.work.type !== work.type
-      )
+      if (!isPublished(record) || record.work?.id !== work.id || record.work.type !== work.type)
         return null
       return {
         id: key.slice(9),

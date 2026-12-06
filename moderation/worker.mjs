@@ -3,7 +3,7 @@ import { classify } from "./policy.mjs"
 
 const api = "/api/tea-moderation"
 const fields = ["impressions", "touched", "takeaway", "supported", "recommend"]
-import { commentKey, publicComments, storeComment, workOf } from "./comments.mjs"
+import { commentKey, isPublished, publicComments, storeComment, workOf } from "./comments.mjs"
 const digest = async (value) =>
   Array.from(
     new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value))),
@@ -83,7 +83,15 @@ async function submit(request, env, json) {
     typeof input.receipt === "string" && /^[a-f0-9]{64}$/.test(input.receipt)
       ? await digest(input.receipt)
       : null
-  const record = { ...outcome, name, message, work, receipt, createdAt: Date.now() }
+  const record = {
+    ...outcome,
+    name,
+    message,
+    work,
+    receipt,
+    createdAt: Date.now(),
+    publishedAt: null,
+  }
   await storeComment(env.TEA_JOURNAL, "feedback:" + id, record, digest)
   return json({ status: "accepted", id })
 }
@@ -178,6 +186,7 @@ async function journal(request, env, url, json) {
             name: record.name,
             message: record.message,
             createdAt: record.createdAt || (record.expires ? record.expires - 604800000 : null),
+            publishedAt: record.publishedAt || null,
           },
         }
       }),
@@ -202,7 +211,7 @@ async function journal(request, env, url, json) {
   if (request.method === "PATCH") {
     let input
     try {
-      input = JSON.parse((await body(request)) || '{"action":"approve"}')
+      input = JSON.parse(await body(request))
     } catch {
       return json({}, 400)
     }
@@ -214,8 +223,10 @@ async function journal(request, env, url, json) {
     if (input.action === "approve") {
       if (!record.work) return json({ status: "work-required" }, 409)
       record.decision = "allow"
+      record.publishedAt = Date.now()
     } else if (input.action === "hide") {
       record.decision = "block"
+      record.publishedAt = null
     } else if (input.action === "reply") {
       const text = typeof input.text === "string" ? input.text.trim() : ""
       if (
@@ -224,7 +235,7 @@ async function journal(request, env, url, json) {
         (record.replies || []).length >= 30 ||
         !["private", "public"].includes(input.visibility) ||
         (input.visibility === "private" && !record.receipt) ||
-        (input.visibility === "public" && record.decision !== "allow")
+        (input.visibility === "public" && !isPublished(record))
       )
         return json({}, 400)
       record.replies = [

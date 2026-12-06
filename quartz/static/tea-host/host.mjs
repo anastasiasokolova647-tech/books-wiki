@@ -26,6 +26,10 @@ const decisionName = {
   review: "На перевірці",
   pending: "Очікує перевірки",
 }
+const isPublished = (record) =>
+  Boolean(record.work && record.decision === "allow" && record.publishedAt > 0)
+const publicationName = (record) =>
+  isPublished(record) ? "Опублікований" : "Очікує схвалення публікації"
 
 async function request(suffix = "", method = "GET", body) {
   const response = await fetch(api + suffix, {
@@ -165,7 +169,12 @@ search.placeholder = "Пошук за твором, іменем або текс
 search.setAttribute("aria-label", search.placeholder)
 const statusFilter = document.createElement("select")
 statusFilter.setAttribute("aria-label", "Фільтр за статусом")
-for (const [value, label] of [["", "Усі статуси"], ...Object.entries(decisionName)])
+for (const [value, label] of [
+  ["", "Усі статуси"],
+  ["unpublished", "Очікують схвалення публікації"],
+  ["published", "Опубліковані"],
+  ...Object.entries(decisionName),
+])
   statusFilter.add(new Option(label, value))
 const workFilter = document.createElement("select")
 workFilter.setAttribute("aria-label", "Фільтр за твором")
@@ -199,7 +208,12 @@ function renderList() {
       const work = data.work ? data.work.type + ":" + data.work.id : "-"
       return (
         (!workFilter.value || work === workFilter.value) &&
-        (!statusFilter.value || data.decision === statusFilter.value) &&
+        (!statusFilter.value ||
+          (statusFilter.value === "published"
+            ? isPublished(data)
+            : statusFilter.value === "unpublished"
+              ? !isPublished(data)
+              : data.decision === statusFilter.value)) &&
         [data.name, data.message, data.work?.title, data.work?.id]
           .join(" ")
           .toLowerCase()
@@ -222,6 +236,7 @@ function renderList() {
         data.work?.title || "Без прив’язки",
         data.name,
         decisionName[data.decision] || data.decision,
+        publicationName(data),
         data.createdAt ? time.format(data.createdAt) : "Час невідомий",
       ].join(" · ")
     button.onclick = () => openRecord(entry)
@@ -245,7 +260,9 @@ async function openRecord(entry) {
       "\n\n" +
       (record.createdAt ? time.format(record.createdAt) + " (Київ)" : "Час невідомий") +
       "\n" +
-      [decisionName[record.decision], record.category].filter(Boolean).join(" · ") +
+      [publicationName(record), decisionName[record.decision], record.category]
+        .filter(Boolean)
+        .join(" · ") +
       (record.replies || [])
         .map(
           (reply) =>
@@ -322,7 +339,7 @@ async function openRecord(entry) {
       button.type = "button"
       button.textContent = label
       if (method === "DELETE") button.dataset.action = "delete"
-      if (label === "Схвалити й опублікувати") button.dataset.action = "approve"
+      if (label === "Схвалити публікацію") button.dataset.action = "approve"
       button.onclick = async () => {
         if (method === "DELETE" && !confirm("Видалити цей коментар назавжди?")) return
         for (const control of controls.querySelectorAll("button")) control.disabled = true
@@ -335,6 +352,8 @@ async function openRecord(entry) {
           }
           await refresh()
           if (method !== "DELETE") await openRecord(entry)
+          if (label === "Схвалити публікацію")
+            status.textContent = "Коментар опубліковано на сторінці твору."
         } catch {
           status.textContent =
             "Дію не виконано. Для старого коментаря перевірте прив’язку до твору."
@@ -343,15 +362,15 @@ async function openRecord(entry) {
       }
       controls.append(button)
     }
-    if (record.decision !== "allow" || !work)
-      action("Схвалити й опублікувати", "PATCH", () => ({
+    if (!isPublished(record))
+      action("Схвалити публікацію", "PATCH", () => ({
         action: "approve",
         work: legacyFields?.(),
       }))
     if (record.decision !== "block")
       action("Приховати / відхилити", "PATCH", () => ({ action: "hide" }))
     action("Видалити", "DELETE")
-    if (record.canReplyPrivately || (record.decision === "allow" && work)) {
+    if (record.canReplyPrivately || isPublished(record)) {
       const reply = document.createElement("textarea")
       reply.placeholder = "Відповідь авторки"
       reply.setAttribute("aria-label", reply.placeholder)
@@ -362,8 +381,7 @@ async function openRecord(entry) {
         visibility,
         text: reply.value,
       })
-      if (record.decision === "allow" && work)
-        action("Відповісти публічно", "PATCH", () => respond("public"))
+      if (isPublished(record)) action("Відповісти публічно", "PATCH", () => respond("public"))
       if (record.canReplyPrivately) action("Відповісти приватно", "PATCH", () => respond("private"))
     }
   } catch {

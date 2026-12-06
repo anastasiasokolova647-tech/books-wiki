@@ -85,7 +85,7 @@ test("policy fixture matrix and strict model boundary", async () => {
   )
 })
 
-test("server keeps blocked, ambiguous and failed decisions private; admin can restore", async () => {
+test("only explicit author approval publishes feedback, including filter-allowed and legacy records", async () => {
   const records = new Map()
   const url = "https://tea.example/api/tea-moderation/"
   let decision = "block"
@@ -113,7 +113,7 @@ test("server keeps blocked, ambiguous and failed decisions private; admin can re
         keys: [...records.keys()].filter((key) => key.startsWith(prefix)).map((name) => ({ name })),
         list_complete: true,
       }),
-      get: async (key) => records.get(key),
+      get: async (key) => structuredClone(records.get(key)),
       delete: async (key) => records.delete(key),
     },
   }
@@ -132,6 +132,7 @@ test("server keeps blocked, ambiguous and failed decisions private; admin can re
         name: "Тест",
         impressions: "Fixture",
         decision: "allow",
+        publishedAt: Date.now(),
         work,
         receipt,
       }),
@@ -157,6 +158,7 @@ test("server keeps blocked, ambiguous and failed decisions private; admin can re
     assert.equal(payload.status, "accepted")
     ids[expected] = payload.id
     assert.equal(records.get("feedback:" + payload.id).decision, expected)
+    assert.equal(records.get("feedback:" + payload.id).publishedAt, null)
   }
   const publicList = async (target = work) => {
     const response = await worker.fetch(
@@ -184,12 +186,43 @@ test("server keeps blocked, ambiguous and failed decisions private; admin can re
       }),
       env,
     )
+  assert.deepEqual(await publicList(), [])
+  assert.deepEqual(await publicList({ ...work, id: "RAjT1vc69hc" }), [])
+  assert.equal((await admin(ids.allow, "GET")).status, 200)
+  assert.equal((await admin(ids.allow, "PATCH")).status, 400)
+  assert.equal(
+    (await admin(ids.allow, "PATCH", { action: "reply", visibility: "public", text: "Reply" }))
+      .status,
+    400,
+  )
+  assert.equal(
+    (await admin(ids.allow, "PATCH", { action: "reply", visibility: "private", text: "Reply" }))
+      .status,
+    200,
+  )
+  assert.deepEqual(await publicList(), [])
+  assert.equal((await admin(ids.review, "PATCH", { action: "approve" }, "wrong")).status, 403)
+  assert.deepEqual(await publicList(), [])
+  assert.equal((await admin(ids.allow, "PATCH", { action: "approve" })).status, 200)
+  const approved = records.get("feedback:" + ids.allow)
+  assert.ok(approved.publishedAt > 0)
+  const archive = await worker.fetch(
+    new Request(url + "journal", { headers: { Authorization: "Bearer test-admin" } }),
+    env,
+  )
+  const entries = (await archive.json()).keys
+  assert.equal(
+    entries.find((entry) => entry.name === "feedback:" + ids.allow).metadata.publishedAt,
+    approved.publishedAt,
+  )
+  assert.equal(
+    entries.find((entry) => entry.name === "feedback:" + ids.review).metadata.publishedAt,
+    null,
+  )
   assert.deepEqual(
     (await publicList()).map((x) => x.id),
     [ids.allow],
   )
-  assert.deepEqual(await publicList({ ...work, id: "RAjT1vc69hc" }), [])
-  assert.equal((await admin(ids.review, "PATCH", { action: "approve" }, "wrong")).status, 403)
   assert.equal((await admin(ids.review, "PATCH", { action: "approve" })).status, 200)
   for (const visibility of ["public", "private"]) {
     assert.equal(
@@ -215,6 +248,7 @@ test("server keeps blocked, ambiguous and failed decisions private; admin can re
     ["private"],
   )
   assert.equal((await admin(ids.review, "PATCH", { action: "hide" })).status, 200)
+  assert.equal(records.get("feedback:" + ids.review).publishedAt, null)
   assert.deepEqual(
     (await publicList()).map((x) => x.id),
     [ids.allow],
@@ -222,6 +256,39 @@ test("server keeps blocked, ambiguous and failed decisions private; admin can re
   assert.equal((await admin(ids.review, "DELETE")).status, 200)
   assert.equal((await admin(ids.review, "GET")).status, 404)
   assert.equal((await inbox(receipt)).status, 404)
+
+  const legacyId = crypto.randomUUID()
+  records.set("feedback:" + legacyId, { ...approved, publishedAt: undefined })
+  const publicKey = [...records.keys()].find(
+    (key) => key.startsWith("public:") && key.endsWith(ids.allow),
+  )
+  records.set(publicKey.replace(ids.allow, legacyId), 1)
+  assert.deepEqual(
+    (await publicList()).map((x) => x.id),
+    [ids.allow],
+    "an old public index entry cannot bypass explicit approval",
+  )
+  assert.equal((await admin(legacyId, "PATCH", { action: "approve" })).status, 200)
+  assert.equal((await publicList()).length, 2)
+  assert.equal((await admin(legacyId, "PATCH", { action: "hide" })).status, 200)
+  assert.equal((await publicList()).length, 1)
+  assert.equal((await admin(legacyId, "PATCH", { action: "approve" })).status, 200)
+  assert.equal((await admin(legacyId, "PATCH", { action: "approve" })).status, 200)
+  assert.equal((await publicList()).length, 2, "repeated approval does not duplicate a comment")
+  assert.equal((await admin(legacyId, "DELETE")).status, 200)
+  assert.equal((await publicList()).length, 1)
+
+  const unlinkedId = crypto.randomUUID()
+  records.set("feedback:" + unlinkedId, {
+    decision: "allow",
+    name: "Старий відгук",
+    message: "Fixture",
+    expires: Date.now() + 604800000,
+  })
+  assert.equal((await admin(unlinkedId, "PATCH", { action: "approve" })).status, 409)
+  assert.equal((await publicList()).length, 1)
+  assert.equal((await admin(unlinkedId, "PATCH", { action: "approve", work })).status, 200)
+  assert.equal((await publicList()).length, 2)
   assert.equal((await worker.fetch(request(), {})).status, 503)
 })
 
