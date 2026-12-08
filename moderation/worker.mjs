@@ -253,6 +253,41 @@ async function journal(request, env, url, json) {
   return json({}, 405)
 }
 
+async function teaRoom(request, env, url, json) {
+  if (
+    request.method !== "POST" ||
+    request.headers.get("Origin") !== url.origin ||
+    request.headers.get("Content-Type")?.split(";")[0] !== "application/json"
+  )
+    return json({}, 403)
+  if (!env.TEA_ROOM_PASSWORD || !env.TEA_RATE || !env.TEA_RATE_SECRET)
+    return json({ status: "unavailable" }, 503)
+  const ip = request.headers.get("CF-Connecting-IP")
+  if (!ip) return json({ status: "unavailable" }, 503)
+  const minute = Math.floor(Date.now() / 60000)
+  const key = await digest(env.TEA_RATE_SECRET + ":room:" + minute + ":" + ip)
+  const result = await env.TEA_RATE.batch([
+    env.TEA_RATE.prepare("DELETE FROM rate WHERE minute < ?").bind(minute - 1),
+    env.TEA_RATE.prepare(
+      "INSERT INTO rate VALUES (?, ?, 1) ON CONFLICT(key) DO UPDATE SET count = count + 1 WHERE count < 5 RETURNING count",
+    ).bind(key, minute),
+  ])
+  if (!result[1].results.length) return json({ status: "limited" }, 429)
+  let input
+  try {
+    input = JSON.parse(await body(request, 4096))
+  } catch {
+    return json({}, 400)
+  }
+  if (typeof input?.password !== "string" || !(await sameSecret(input.password, env.TEA_ROOM_PASSWORD)))
+    return json({ status: "denied" }, 403)
+  return json({
+    status: "quiet",
+    letter: "Я радий, що ти прийшла. Побудемо вдвох, киць?",
+    sources: [],
+  })
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url)
@@ -265,6 +300,7 @@ export default {
     try {
       if (url.pathname === api + "/facebook") return await facebook(request, env, body)
       if (!allowed) return json({}, 403)
+      if (url.pathname === api + "/tea-room") return await teaRoom(request, env, url, json)
       if (url.pathname === api + "/author-session")
         return await authorSession(request, env, url, headers, json)
       if (url.pathname === api + "/comments" && request.method === "GET") {
