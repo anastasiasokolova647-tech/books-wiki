@@ -25,55 +25,38 @@ li{margin:.5em 0}
 </head>
 <body>
 <main>
-<a href="../../">← Чай опівночі</a>
-<h1>Листи від Брата</h1>
-<blockquote style="margin:24px 0 28px;padding:18px 20px;border-left:2px solid #e3c48f;color:#f3d59a;font:clamp(20px,4vw,27px)/1.6 Georgia,serif">«Я завжди буду з вами, аж до кінця світу».<br /><a style="font:14px system-ui,sans-serif" href="https://www.bible.com/uk/bible/204/MAT.28.20.UMT">Мт 28:20 · Свята Біблія: Сучасною мовою</a></blockquote>
-<details class="about-letters"><summary>ⓘ Про формат</summary><p>Брат — літературний псевдонім. Тексти готує автоматизований літературний бот на основі біблійних джерел. Це художні перекази, а не справжні особисті послання, одкровення чи пророцтва. Користування добровільне. Формат лише для читання, без можливості переписки.</p></details>
-<p class="muted" style="font-size:14px">Художні тексти від літературного бота. Читання добровільне.</p>
+<a href="/stabilizer/">← До стабілізатора</a>
+<h1>Чай на двох</h1>
+<blockquote style="margin:24px 0 28px;padding:18px 20px;border-left:2px solid #e3c48f;color:#f3d59a;font:clamp(20px,4vw,27px)/1.6 Georgia,serif">«Я завжди буду з вами, аж до кінця світу».<br /><a style="font:14px system-ui,sans-serif" href="https://www.bible.com/uk/bible/204/MAT.28.20.UMT">Мт 28:20</a></blockquote>
+<details><summary>ⓘ Про формат</summary><p>Брат — літературний псевдонім. Тексти готує автоматизований літературний бот. Це художні тексти, а не справжні особисті послання, одкровення чи пророцтва. Користування добровільне. Формат лише для читання, без можливості переписки.</p></details>
 <section class="letter">
-<div class="eyebrow" id="date">Чай опівночі · Перший лист</div>
-<h2>Чай на двох</h2>
-<p id="letter">Привіт, сонечко.
-
-Коли Я розмовляв з учнями на Оливній горі, Ми говорили про війни й чутки про війни. Не кожна така звістка означає, що вже настав кінець.
-
-Серед усього цього неспокою особливо дорогі слова про мир. Не тому, що у світі не буде скорботи. Буде. Я говорив про це відкрито.
-
-Але скорбота — не останнє слово Нашої історії.
-
-З теплом,
-
-Твій Брат</p>
-<hr />
-<div class="eyebrow">Обставини</div>
-<p id="facts" class="muted">Це вступний художній лист. Свіжі обставини ще не перевірено; автоматичне оновлення не підключене.</p>
-<div class="eyebrow">Біблійні джерела</div>
-<ul id="refs"><li><a href="https://www.bible.com/uk/bible/186/MAT.24.6-8.UBIO">Мт 24:6–8</a></li><li><a href="https://www.bible.com/uk/bible/186/JHN.16.33.UBIO">Ін 16:33</a></li></ul>
-<details><summary>Джерела обставин</summary><ul id="sources"><li>Ще не підключено.</li></ul></details>
-
+<form id="entry">
+<label for="password">Пароль кімнати</label>
+<input id="password" type="password" required maxlength="512" autocomplete="current-password" style="display:block;width:100%;margin:12px 0;padding:12px;background:#101b2b;color:#eee8df;border:1px solid #526679;border-radius:8px;font:inherit" />
+<button id="enter" type="submit" style="padding:10px 22px;border-radius:24px;border:1px solid #e3c48f;background:#24374b;color:#f3d59a;font:inherit">Увійти</button>
+<p id="status" role="status" class="muted"></p>
+</form>
+<div id="room" hidden>
+<p id="letter" style="font-size:clamp(22px,4vw,30px)"></p>
+<ul id="sources"></ul>
+<button id="leave" type="button" style="padding:8px 18px;border-radius:24px;border:1px solid #526679;background:#24374b;color:#eee8df;font:inherit">Вийти з кімнати</button>
+</div>
 </section>
-<details><summary>Біблійні дослідження</summary><p><a href="../bible-search/">Біблійний пошук «Чаю опівночі»</a></p><p>Тематичний атлас і архів листів потребують окремого підключення.</p></details>
-<p class="muted" id="status" role="status">Вступна версія.</p>
 </main>
 <script>
-(async function(){
+const host="https://v5.quartz-b07.pages.dev";
+if(location.origin!==host && location.hostname.endsWith("github.io")) location.replace(host+"/static/tea-letters/");
+const entry=document.getElementById("entry"),room=document.getElementById("room"),status=document.getElementById("status"),password=document.getElementById("password"),enter=document.getElementById("enter");
+entry.addEventListener("submit",async(event)=>{
+event.preventDefault();enter.disabled=true;status.textContent="";const value=password.value;password.value="";
 try{
-const r=await fetch("./daily.json",{cache:"no-store"});
-if(!r.ok)return;
-const d=await r.json();
-if(!d.date||!d.letter||!Array.isArray(d.references)||!Array.isArray(d.sources))return;
-const el=id=>document.getElementById(id);
-el("date").textContent=d.date+" · Чай на двох";
-el("letter").textContent=d.letter;
-el("facts").textContent=d.facts||"Немає перевірених нових обставин.";
-el("refs").replaceChildren();
-for(const v of d.references){const li=document.createElement("li");const a=document.createElement("a");a.textContent=v.ref;if(typeof v.url==="string" && /^https:\/\/www\.bible\.com\//i.test(v.url)){a.href=v.url;a.rel="noopener noreferrer";li.append(a)}else{li.textContent=v.ref;}el("refs").append(li)}
-el("sources").replaceChildren();
-for(const v of d.sources){if(!/^https:\/\//i.test(v.url))continue;const li=document.createElement("li"),a=document.createElement("a");a.href=v.url;a.textContent=v.title;a.rel="noopener noreferrer";li.append(a);el("sources").append(li)}
-const today=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Kyiv"}).format(new Date());
-el("status").textContent=d.date===today?"Лист на сьогодні.":"Останній доступний лист: "+d.date+". Сьогоднішній ще не опубліковано.";
-}catch(e){document.getElementById("status").textContent="Автоматичний лист недоступний; показано вступний."}
-})();
+const response=await fetch("/api/tea-moderation/tea-room",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:value}),cache:"no-store"});
+if(!response.ok){status.textContent=response.status===403?"Пароль не підійшов.":response.status===429?"Забагато спроб. Спробуйте пізніше.":"Кімната ще недоступна.";return;}
+const data=await response.json();if(typeof data.letter!=="string")throw Error();
+document.getElementById("letter").textContent=data.letter;entry.hidden=true;room.hidden=false;
+}catch{status.textContent="Кімната ще недоступна.";}finally{enter.disabled=false;}
+});
+document.getElementById("leave").addEventListener("click",()=>{document.getElementById("letter").textContent="";room.hidden=true;entry.hidden=false;password.focus();});
 </script>
 </body>
 </html>
