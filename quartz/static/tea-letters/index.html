@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Чай на двох — Листи від Брата</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101b2b;color:#eee8df;font:17px/1.65 system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:40px 18px}
+a{color:#e3c48f}
+h1,h2{font-family:Georgia,serif;font-weight:400;color:#f3d59a}
+h1{font-size:clamp(30px,6vw,42px)}
+h2{font-size:32px}
+.letter{background:linear-gradient(145deg,#1d2d42,#172436);border:1px solid #3d5066;border-radius:18px;padding:clamp(22px,6vw,46px);box-shadow:0 15px 45px #070e1960}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#e3c48f}
+#letter{white-space:pre-wrap;font:21px/1.75 Georgia,serif}
+small,.muted{color:#b8c6d8}
+hr{border:0;border-top:1px solid #405168;margin:28px 0}
+details{margin:24px 0}
+summary{cursor:pointer;color:#e3c48f}
+li{margin:.5em 0}
+</style>
+</head>
+<body>
+<main>
+<a href="../../">← Чай опівночі</a>
+<h1>Листи від Брата</h1>
+<section class="letter">
+<div class="eyebrow" id="date">Чай опівночі · Перший лист</div>
+<h2>Чай на двох</h2>
+<p id="letter">Мишко, привіт.
+
+Слухай, пам’ятаєш, як Я говорив учням про мудрість і щирість? Отож. Якщо хтось справді хоче поговорити — поговорімо. А якщо прийшов тільки сваритися, не обов’язково віддавати йому весь вечір.
+
+Можна сьогодні почитати разом із друзями, обговорити цікаву думку, допомогти комусь, кому важко. І навіть побути з тими, хто думає інакше за нас.
+
+Ну що, сонечко, чим займемося?</p>
+<hr />
+<div class="eyebrow">Обставини</div>
+<p id="facts" class="muted">Це вступний художній лист. Свіжі обставини ще не перевірено; автоматичне оновлення не підключене.</p>
+<div class="eyebrow">Почитай сьогодні</div>
+<ul id="refs">
+<li><a href="https://www.bible.com/uk/bible/186/MAT.10.16.UBIO">Мт 10:16</a> — мудрість і щирість.</li>
+<li><a href="https://www.bible.com/uk/bible/186/2TI.2.23-25.UBIO">2 Тим 2:23–25</a> — уникати безплідних суперечок і відповідати лагідно.</li>
+<li><a href="https://www.bible.com/uk/bible/186/ROM.12.15.UBIO">Рим 12:15</a> — розділяти радість і смуток інших.</li>
+<li><a href="https://www.bible.com/uk/bible/186/MRK.9.38-40.UBIO">Мр 9:38–40</a> — не перешкоджати добрим справам поза своїм колом.</li>
+</ul>
+<details><summary>Джерела обставин</summary><ul id="sources"><li>Ще не підключено.</li></ul></details>
+<small>Художня адаптація біблійних принципів у голосі персонажа Брата з романів Анастасії Соколової. Не одкровення і не прогноз Другого приходу.</small>
+</section>
+<details><summary>Біблійні дослідження</summary><p><a href="../bible-search/">Біблійний пошук «Чаю опівночі»</a></p><p>Тематичний атлас і архів листів потребують окремого підключення.</p></details>
+<p class="muted" id="status" role="status">Вступна версія.</p>
+</main>
+<script>
+(async function(){
+try{
+const r=await fetch("./daily.json",{cache:"no-store"});
+if(!r.ok)return;
+const d=await r.json();
+if(!d.date||!d.letter||!Array.isArray(d.references)||!Array.isArray(d.sources))return;
+const el=id=>document.getElementById(id);
+el("date").textContent=d.date+" · Чай на двох";
+el("letter").textContent=d.letter;
+el("facts").textContent=d.facts||"Немає перевірених нових обставин.";
+el("refs").replaceChildren();
+for(const v of d.references){const li=document.createElement("li");li.textContent=v.ref+" — "+v.meaning;el("refs").append(li)}
+el("sources").replaceChildren();
+for(const v of d.sources){if(!/^https:\/\//i.test(v.url))continue;const li=document.createElement("li"),a=document.createElement("a");a.href=v.url;a.textContent=v.title;a.rel="noopener noreferrer";li.append(a);el("sources").append(li)}
+const today=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Kyiv"}).format(new Date());
+el("status").textContent=d.date===today?"Лист на сьогодні.":"Останній доступний лист: "+d.date+". Сьогоднішній ще не опубліковано.";
+}catch(e){document.getElementById("status").textContent="Автоматичний лист недоступний; показано вступний."}
+})();
+</script>
+</body>
+</html>
