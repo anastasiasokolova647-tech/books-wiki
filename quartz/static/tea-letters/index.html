@@ -26,8 +26,8 @@ li{margin:.5em 0}
 <main>
 <a href="../../">← Чай опівночі</a>
 <h1>Листи від Брата</h1>
-<details class="about-letters"><summary aria-label="Про листи від Брата">ⓘ Що це? Умови користування</summary><p>Це автоматизований літературний бот, а не Ісус Христос. Він готує художні адаптації біблійних текстів у формі невимушеної художньої розмови за чашкою чаю. Листи не є Божими посланнями, одкровеннями чи пророцтвами. Користування цілком добровільне. Формат призначений лише для читання: відповісти Братові або вести з ним переписку неможливо. Біблійні джерела наведено для самостійної перевірки.</p><p>Щоденне автоматичне оновлення ще не підключене.</p></details>
-<p class="muted" style="font-size:14px">Художні листи, підготовлені ботом. Не послання від Ісуса. Читання добровільне; переписка недоступна.</p>
+<details class="about-letters"><summary>ⓘ Про формат</summary><p>Брат — літературний псевдонім. Тексти готує автоматизований літературний бот на основі біблійних джерел. Це художні перекази, а не справжні особисті послання, одкровення чи пророцтва. Користування добровільне. Формат лише для читання, без можливості переписки.</p></details>
+<p class="muted" style="font-size:14px">Художні тексти від літературного бота. Читання добровільне.</p>
 <section class="letter">
 <div class="eyebrow" id="date">Чай опівночі · Перший лист</div>
 <h2>Чай на двох</h2>
@@ -37,19 +37,21 @@ li{margin:.5em 0}
 
 Можна сьогодні почитати разом із друзями, обговорити цікаву думку, допомогти комусь, кому важко. І навіть побути з тими, хто думає інакше за нас.
 
-Ну що, сонечко, чим займемося?</p>
+Ну що, сонечко, чим займемося?
+
+Твій Брат</p>
 <hr />
 <div class="eyebrow">Обставини</div>
 <p id="facts" class="muted">Це вступний художній лист. Свіжі обставини ще не перевірено; автоматичне оновлення не підключене.</p>
-<div class="eyebrow">Почитай сьогодні</div>
+<div class="eyebrow">Біблійні джерела</div>
 <ul id="refs">
-<li><a href="https://www.bible.com/uk/bible/186/MAT.10.16.UBIO">Мт 10:16</a> — мудрість і щирість.</li>
-<li><a href="https://www.bible.com/uk/bible/186/2TI.2.23-25.UBIO">2 Тим 2:23–25</a> — уникати безплідних суперечок і відповідати лагідно.</li>
-<li><a href="https://www.bible.com/uk/bible/186/ROM.12.15.UBIO">Рим 12:15</a> — розділяти радість і смуток інших.</li>
-<li><a href="https://www.bible.com/uk/bible/186/MRK.9.38-40.UBIO">Мр 9:38–40</a> — не перешкоджати добрим справам поза своїм колом.</li>
+<li><a href="https://www.bible.com/uk/bible/186/MAT.10.16.UBIO">Мт 10:16</a></li>
+<li><a href="https://www.bible.com/uk/bible/186/2TI.2.23-25.UBIO">2 Тим 2:23–25</a></li>
+<li><a href="https://www.bible.com/uk/bible/186/ROM.12.15.UBIO">Рим 12:15</a></li>
+<li><a href="https://www.bible.com/uk/bible/186/MRK.9.38-40.UBIO">Мр 9:38–40</a></li>
 </ul>
 <details><summary>Джерела обставин</summary><ul id="sources"><li>Ще не підключено.</li></ul></details>
-<small>Художня адаптація Писання, підготовлена ботом. Читання добровільне. Не одкровення і не прогноз Другого приходу.</small>
+
 </section>
 <details><summary>Біблійні дослідження</summary><p><a href="../bible-search/">Біблійний пошук «Чаю опівночі»</a></p><p>Тематичний атлас і архів листів потребують окремого підключення.</p></details>
 <p class="muted" id="status" role="status">Вступна версія.</p>
@@ -66,7 +68,7 @@ el("date").textContent=d.date+" · Чай на двох";
 el("letter").textContent=d.letter;
 el("facts").textContent=d.facts||"Немає перевірених нових обставин.";
 el("refs").replaceChildren();
-for(const v of d.references){const li=document.createElement("li");li.textContent=v.ref+" — "+v.meaning;el("refs").append(li)}
+for(const v of d.references){const li=document.createElement("li");const a=document.createElement("a");a.textContent=v.ref;if(typeof v.url==="string" && /^https:\/\/www\.bible\.com\//i.test(v.url)){a.href=v.url;a.rel="noopener noreferrer";li.append(a)}else{li.textContent=v.ref;}el("refs").append(li)}
 el("sources").replaceChildren();
 for(const v of d.sources){if(!/^https:\/\//i.test(v.url))continue;const li=document.createElement("li"),a=document.createElement("a");a.href=v.url;a.textContent=v.title;a.rel="noopener noreferrer";li.append(a);el("sources").append(li)}
 const today=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Kyiv"}).format(new Date());
