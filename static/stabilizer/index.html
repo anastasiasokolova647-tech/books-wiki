@@ -31,10 +31,14 @@
     #root > main:has(> button[aria-label="Плачу"]) > button { background:#263b50d9 !important; color:#e4ded2 !important; border:1px solid #526679 !important; }
     #root > main:has(> button[aria-label="Плачу"]) > button:hover { background:#344b60 !important; }
     .tea-stabilizer-back { background:#24374b; color:#e4ded2; border-color:#526679; }
+      .tea-room-entry { position:fixed;top:16px;right:16px;z-index:10000;display:inline-flex;align-items:center;padding:10px 16px;border:1px solid #526679;border-radius:24px;background:#24374b;color:#e4ded2;text-decoration:none;font:15px system-ui,sans-serif; }
+    .tea-room-entry:focus-visible { outline:2px solid #f1f4ef;outline-offset:3px; }
+    @media(max-width:600px){.tea-room-entry{top:8px;right:8px;padding:8px 12px;font-size:13px;}}
   </style>
   </head>
   <body>
     <a class="tea-stabilizer-back" href="/books-wiki/" target="_top">← Назад до чайної</a>
+    <a class="tea-room-entry" href="https://v5.quartz-b07.pages.dev/static/tea-letters/" target="_top">🔒 Чай на двох</a>
     <div id="root"></div>
   </body>
 </html>
