@@ -279,7 +279,10 @@ async function teaRoom(request, env, url, json) {
   } catch {
     return json({}, 400)
   }
-  if (typeof input?.password !== "string" || !(await sameSecret(input.password, env.TEA_ROOM_PASSWORD)))
+  if (
+    typeof input?.password !== "string" ||
+    !(await sameSecret(input.password, env.TEA_ROOM_PASSWORD))
+  )
     return json({ status: "denied" }, 403)
   return json({
     status: "quiet",
