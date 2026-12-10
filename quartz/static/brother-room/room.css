@@ -368,3 +368,87 @@ textarea {
     height: 4vw;
   }
 }
+
+.balcony-view img {
+  aspect-ratio: 1536 / 506;
+  object-fit: cover;
+}
+.balcony-view .clouds {
+  inset: 0 14% 58% 12%;
+}
+.balcony-return {
+  left: 4%;
+  bottom: 9%;
+}
+.fire {
+  left: 25.1%;
+  top: 41%;
+  width: 5.1%;
+  height: 11%;
+  background: radial-gradient(ellipse at bottom, #ffa64665, transparent 76%);
+}
+.fire i {
+  position: absolute;
+  left: 22%;
+  bottom: 2%;
+  width: 20%;
+  height: 70%;
+  border-radius: 80% 40% 55% 50%;
+  background: radial-gradient(
+    ellipse at bottom,
+    #fffac9 5%,
+    #ffbe52 43%,
+    #f47521 65%,
+    transparent 81%
+  );
+  transform-origin: bottom;
+  filter: blur(clamp(0.4px, 0.045vw, 1px));
+  animation: tongue 850ms ease-in-out alternate infinite;
+}
+.fire i:nth-child(2) {
+  height: 88%;
+  left: 43%;
+  animation-duration: 1.2s;
+  animation-delay: -0.4s;
+}
+.fire i:nth-child(3) {
+  height: 56%;
+  left: 62%;
+  animation-duration: 0.7s;
+  animation-delay: -0.18s;
+}
+@keyframes tongue {
+  0% {
+    opacity: 0.6;
+    transform: skewX(-15deg) scale(0.75, 0.55);
+  }
+  55% {
+    opacity: 1;
+    transform: skewX(11deg) scale(1.1, 0.98);
+  }
+  100% {
+    opacity: 0.9;
+    transform: skewX(-7deg) scale(0.8, 1.17);
+  }
+}
+.steam {
+  width: 2.2%;
+  left: 45.1%;
+}
+.steam.cocoa {
+  left: 47.7%;
+}
+.steam i {
+  width: 43%;
+  background: linear-gradient(0deg, #fff4dfdb, #fff1dc60 72%, transparent);
+}
+@media (max-width: 42rem) {
+  .balcony-return {
+    bottom: auto;
+    left: 0;
+  }
+  .fire {
+    top: 13.5vw;
+    height: 3.55vw;
+  }
+}

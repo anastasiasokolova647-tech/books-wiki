@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
     <title>До Брата на чай (не лише опівночі)</title>
-    <link rel="stylesheet" href="room.css?v=2" />
-    <script type="module" src="room.mjs?v=3"></script>
+    <link rel="stylesheet" href="room.css?v=4" />
+    <script type="module" src="room.mjs?v=4"></script>
   </head>
   <body>
     <main>
@@ -27,14 +27,23 @@
         <div class="steam tea" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="steam cocoa" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="snow" aria-hidden="true"></div>
-        <div class="fire" aria-hidden="true"></div>
+        <div class="fire" aria-hidden="true"><i></i><i></i><i></i></div>
         <button class="zone letters" id="open-letters" type="button">
           <span id="envelopes" aria-hidden="true"></span>Листи біля каміна
         </button>
-        <button class="zone balcony" data-room-detail="balcony" type="button">Балкон</button>
+        <button class="zone balcony" id="open-balcony" type="button">Вийти на балкон</button>
         <button class="zone desk" data-room-detail="desk" type="button">Стіл і книжки</button>
         <button class="zone gifts" id="open-gifts" type="button" hidden>Подарунки</button>
       </div>
+      <section class="scene balcony-view" id="balcony-view" aria-label="Балкон" hidden>
+        <img
+          src="balcony.webp"
+          alt="З балкона видно місяць, ліс і далекі вогні в долині"
+          loading="lazy"
+        />
+        <div class="clouds" aria-hidden="true"><i></i><i></i></div>
+        <button class="zone balcony-return" id="close-balcony" type="button">← До кімнати</button>
+      </section>
       <div class="controls">
         <button type="button" id="motion" aria-pressed="true">Рух</button>
         <button type="button" id="sound" aria-pressed="false">Потріскування каміна</button>

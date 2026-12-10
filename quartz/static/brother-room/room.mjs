@@ -96,11 +96,18 @@ byId("open-letters").onclick = () => {
   byId("letters").showModal()
   void refresh()
 }
+const balcony = byId("balcony-view")
+byId("open-balcony").onclick = () => {
+  scene.hidden = true
+  balcony.hidden = false
+  byId("close-balcony").focus({ preventScroll: true })
+}
+byId("close-balcony").onclick = () => {
+  balcony.hidden = true
+  scene.hidden = false
+  byId("open-balcony").focus({ preventScroll: true })
+}
 const details = {
-  balcony: [
-    "Балкон",
-    "За фіранками видно темні вершини й місяць над долиною. На балконі можна трохи побути.",
-  ],
   desk: [
     "Стіл і книжки",
     "На столі — рукопис, книжка Конні й квіти від міс Хелен. Поруч ціла стіна книжок.",
@@ -170,8 +177,10 @@ if (lessMotion) motion.setAttribute("aria-pressed", "false")
 motion.onclick = () => {
   const active = motion.getAttribute("aria-pressed") !== "true"
   motion.setAttribute("aria-pressed", String(active))
-  scene.classList.toggle("paused", !active)
-  scene.classList.toggle("motion-override", active)
+  for (const view of [scene, balcony]) {
+    view.classList.toggle("paused", !active)
+    view.classList.toggle("motion-override", active)
+  }
 }
 for (let i = 0; i < 35; i++) {
   const flake = document.createElement("span")
