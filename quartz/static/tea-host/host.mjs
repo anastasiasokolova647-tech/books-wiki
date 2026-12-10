@@ -8,6 +8,35 @@ const api = "/api/tea-moderation/journal"
 const sessionApi = "/api/tea-moderation/author-session"
 const loginButton = login.querySelector('button[type="submit"]')
 const welcome = status.textContent
+const christmasToggle = byId("brother-christmas")
+const roomSetting = byId("brother-setting")
+const brotherApi = "/api/tea-moderation/brother-room"
+async function loadChristmas() {
+  try {
+    const res = await fetch(brotherApi, { cache: "no-store" })
+    if (!res.ok) throw Error()
+    christmasToggle.checked = (await res.json()).christmas
+    christmasToggle.disabled = false
+  } catch {
+    roomSetting.textContent = "Налаштування кімнати недоступне."
+  }
+}
+christmasToggle.onchange = async () => {
+  christmasToggle.disabled = true
+  try {
+    const res = await fetch(brotherApi, {
+      method: "PUT",
+      body: christmasToggle.checked ? "on" : "off",
+    })
+    if (!res.ok) throw Error()
+    roomSetting.textContent = "Збережено."
+  } catch {
+    christmasToggle.checked = !christmasToggle.checked
+    roomSetting.textContent = "Налаштування не збережено."
+  } finally {
+    christmasToggle.disabled = false
+  }
+}
 let signedIn = false
 let generation = 0
 let latest = []
@@ -78,6 +107,7 @@ async function refresh({ initial = false } = {}) {
         !page.list_complete && page.cursor ? "?cursor=" + encodeURIComponent(page.cursor) : ""
     } while (suffix)
     if (attempt !== generation) return
+    if (!signedIn) void loadChristmas()
     signedIn = true
     latest = entries
     acknowledged ??= new Set()

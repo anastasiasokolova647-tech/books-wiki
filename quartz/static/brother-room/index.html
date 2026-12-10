@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>До Брата на чай (не лише опівночі)</title>
+    <link rel="stylesheet" href="room.css" />
+    <script type="module" src="room.mjs"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a href="../../">← Чай опівночі</a>
+        <h1>До Брата на чай <small>(не лише опівночі)</small></h1>
+        <p>Йому подарували місце, де не потрібно весь час стояти за дверима й стукати.</p>
+      </header>
+      <div class="scene" id="scene">
+        <picture
+          ><img
+            id="room"
+            src="room.webp"
+            alt="Відчинена кімната з каміном, бібліотекою, великим вікном і кріслом-гойдалкою"
+        /></picture>
+        <div class="chair" aria-hidden="true"></div>
+        <div class="snow" aria-hidden="true"></div>
+        <div class="fire" aria-hidden="true"></div>
+        <button class="zone letters" id="open-letters" type="button">
+          <span id="envelopes" aria-hidden="true"></span>Листи біля каміна
+        </button>
+        <button class="zone balcony" data-room-detail="balcony" type="button">Балкон</button>
+        <button class="zone desk" data-room-detail="desk" type="button">Стіл і книжки</button>
+        <button class="zone gifts" id="open-gifts" type="button" hidden>Подарунки</button>
+      </div>
+      <div class="controls">
+        <button type="button" id="motion" aria-pressed="true">Рух</button>
+        <button type="button" id="sound" aria-pressed="false">Потріскування каміна</button>
+        <label>Гучність <input id="volume" type="range" min="0" max="100" value="35" /></label>
+      </div>
+      <p class="note">Художня кімната за мотивами «Саду, що слухає». Тут можна просто побути.</p>
+    </main>
+    <dialog id="letters">
+      <form method="dialog" class="close"><button aria-label="Закрити">×</button></form>
+      <h2>Листи біля каміна</h2>
+      <p id="shared" role="status"></p>
+      <p>
+        Це особистий символічний запис. Текст зберігається лише в цьому браузері. За бажанням у
+        спільній стопці з’явиться анонімний конверт.
+      </p>
+      <label for="text">Твій лист</label>
+      <textarea id="text" rows="6" maxlength="16000"></textarea>
+      <label><input type="checkbox" id="share" /> Додати анонімний конверт у спільну стопку</label>
+      <div class="controls">
+        <button id="save" type="button">Покласти біля каміна</button>
+        <button id="download" type="button">Завантажити свій текст</button>
+      </div>
+      <p id="letter-status" role="status"></p>
+      <h3>Мої листи на цьому пристрої</h3>
+      <ul id="own"></ul>
+    </dialog>
+    <dialog id="detail">
+      <form method="dialog" class="close"><button aria-label="Закрити">×</button></form>
+      <h2 id="detail-title"></h2>
+      <p id="detail-body"></p>
+    </dialog>
+    <dialog id="gifts">
+      <form method="dialog" class="close"><button aria-label="Закрити">×</button></form>
+      <h2>Від Настюні Брату</h2>
+      <ul>
+        <li>Чайний сервіз «Чаю опівночі» та фруктовий чай</li>
+        <li>Тепла ковдра</li>
+        <li>Серветки</li>
+      </ul>
+    </dialog>
+  </body>
+</html>

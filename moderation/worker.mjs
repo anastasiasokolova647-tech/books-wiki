@@ -291,6 +291,41 @@ async function teaRoom(request, env, url, json) {
   })
 }
 
+const envelopePrefix = "brother-room:envelope:"
+const christmasKey = "brother-room:christmas"
+
+async function brotherRoom(request, env, url, json) {
+  const kv = env.TEA_JOURNAL
+  if (!kv) return json({}, 503)
+  if (request.method === "GET") {
+    const christmas = (await kv.get(christmasKey)) === "on"
+    let count = 0
+    let cursor
+    do {
+      const page = await kv.list({ prefix: envelopePrefix, cursor })
+      count += page.keys.length
+      cursor = page.list_complete ? undefined : page.cursor
+    } while (cursor)
+    return json({ count, christmas })
+  }
+  if (request.method === "POST") {
+    if (!request.headers.get("Origin")) return json({}, 403)
+    const id = await request.text()
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(id))
+      return json({}, 400)
+    await kv.put(envelopePrefix + id, "1")
+    return json({ status: "added" }, 201)
+  }
+  if (request.method === "PUT") {
+    if (!(await authorAllowed(request, env, url))) return json({}, 403)
+    const value = await request.text()
+    if (value !== "on" && value !== "off") return json({}, 400)
+    await kv.put(christmasKey, value)
+    return json({ christmas: value === "on" })
+  }
+  return json({}, 405)
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url)
@@ -303,6 +338,7 @@ export default {
     try {
       if (url.pathname === api + "/facebook") return await facebook(request, env, body)
       if (!allowed) return json({}, 403)
+      if (url.pathname === api + "/brother-room") return await brotherRoom(request, env, url, json)
       if (url.pathname === api + "/tea-room") return await teaRoom(request, env, url, json)
       if (url.pathname === api + "/author-session")
         return await authorSession(request, env, url, headers, json)
