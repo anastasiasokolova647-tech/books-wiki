@@ -578,3 +578,31 @@ textarea {
     right: auto;
   }
 }
+
+body.immersive main {
+  width: 100%;
+  max-width: none;
+  min-height: 100dvh;
+  padding: 0.5rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+body.immersive header,
+body.immersive main > .note,
+body.immersive #sound-status:empty {
+  display: none;
+}
+body.immersive .scene {
+  width: min(100%, calc((100dvh - 5rem) * 3));
+  margin-inline: auto;
+}
+body.immersive main > .controls {
+  justify-content: center;
+}
+@media (max-width: 42rem) {
+  body.immersive .scene {
+    width: 100%;
+  }
+}

@@ -204,6 +204,36 @@ byId("download").onclick = () => {
   link.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
+const fullscreen = byId("fullscreen")
+function showFullscreen(active) {
+  document.body.classList.toggle("immersive", active)
+  fullscreen.setAttribute("aria-pressed", String(active))
+  fullscreen.textContent = active ? "Вийти з повного екрана" : "На весь екран"
+}
+document.addEventListener("fullscreenchange", () =>
+  showFullscreen(Boolean(document.fullscreenElement)),
+)
+document.addEventListener("keydown", (event) => {
+  if (
+    event.key === "Escape" &&
+    !document.fullscreenElement &&
+    !document.querySelector("dialog[open]")
+  )
+    showFullscreen(false)
+})
+fullscreen.onclick = async () => {
+  if (document.fullscreenElement) {
+    await document.exitFullscreen()
+  } else if (document.body.classList.contains("immersive")) {
+    showFullscreen(false)
+  } else {
+    try {
+      await document.body.requestFullscreen()
+    } catch {
+      showFullscreen(true)
+    }
+  }
+}
 const motion = byId("motion")
 const lessMotion = matchMedia("(prefers-reduced-motion: reduce)").matches
 if (lessMotion) motion.setAttribute("aria-pressed", "false")
