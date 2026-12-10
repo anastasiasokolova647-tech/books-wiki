@@ -58,6 +58,25 @@ jobs:
       - name: Audit remaining links and orphan request cards
         run: node scripts/audit-links.mjs
 
+      - name: Restore Bible analysis cache
+        uses: actions/cache@v4
+        with:
+          path: .bible-analysis/cache.json
+          key: bible-analysis-${{ github.workflow }}-${{ github.sha }}
+          restore-keys: bible-analysis-${{ github.workflow }}-
+
+      - name: Find Bible parallels
+        run: |
+          node --test tests/bible-parallels.test.mjs
+          node scripts/detect-bible-parallels.mjs --apply
+
+      - name: Keep Bible candidates for author review
+        uses: actions/upload-artifact@v4
+        with:
+          name: bible-parallels-for-review
+          path: .bible-analysis/review.json
+          retention-days: 14
+
       - name: Build Quartz
         run: npx quartz build -d content -v
 

@@ -1,11 +1,11 @@
 // Source: Ivan Ohienko Bible, pre-1991 edition (CC BY-SA).
 // https://uk.wikisource.org/wiki/Файл:Ivan_Ohienko_Bible.djvu
 // Digital transcription: scrollmapper/bible_databases (UkrOgienko).
-const source =
+export const source =
   "https://raw.githubusercontent.com/scrollmapper/bible_databases/59b18c5af5845728c275d5b7178ad0d024172b1f/formats/json/UkrOgienko.json"
 
 // Match canonical names by USFM code, independent of alias order or completeness.
-const english = {
+export const english = {
   GEN: "Genesis",
   EXO: "Exodus",
   LEV: "Leviticus",

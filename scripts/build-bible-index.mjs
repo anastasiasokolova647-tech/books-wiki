@@ -5,7 +5,7 @@ import { parse } from "yaml"
 import { populateScripture } from "./bible-scripture.mjs"
 import { slugifyFilePath } from "@quartz-community/utils"
 
-const names = {
+export const names = {
   Буття: "GEN",
   Вихід: "EXO",
   Левит: "LEV",
