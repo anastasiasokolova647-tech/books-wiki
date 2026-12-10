@@ -279,3 +279,92 @@ textarea {
     animation: none !important;
   }
 }
+
+.clouds,
+.steam {
+  position: absolute;
+  pointer-events: none;
+}
+.clouds {
+  inset: 5% 36.5% 67% 43.5%;
+  overflow: hidden;
+  mask-image: radial-gradient(ellipse at center, #000 33%, transparent 82%);
+}
+.clouds i {
+  position: absolute;
+  inset: 8% -45%;
+  background:
+    radial-gradient(ellipse at 27% 52%, #95a8ca66, transparent 24%),
+    radial-gradient(ellipse at 49% 43%, #91a5c25c, transparent 27%),
+    radial-gradient(ellipse at 71% 56%, #869cc771, transparent 25%);
+  filter: blur(4px);
+  animation: cloud-drift 54s linear infinite;
+}
+.clouds i:nth-child(2) {
+  animation-delay: -27s;
+  top: 29%;
+  opacity: 0.5;
+}
+@keyframes cloud-drift {
+  from {
+    transform: translateX(-58%);
+  }
+  to {
+    transform: translateX(58%);
+  }
+}
+.steam {
+  left: 45.4%;
+  top: 38.5%;
+  width: 1.4%;
+  height: 13%;
+}
+.steam.cocoa {
+  left: 48%;
+}
+.steam i {
+  position: absolute;
+  bottom: 0;
+  left: 32%;
+  width: 35%;
+  height: 70%;
+  border-radius: 50%;
+  background: linear-gradient(0deg, #fae4c9a6, #fff1dc4d 74%, transparent);
+  filter: blur(clamp(1px, 0.13vw, 3px));
+  animation: steam-rise 4.2s ease-out infinite;
+}
+.steam i:nth-child(2) {
+  animation-delay: -1.4s;
+  left: 44%;
+}
+.steam i:nth-child(3) {
+  animation-delay: -2.8s;
+  left: 25%;
+}
+@keyframes steam-rise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 20%) scale(0.6, 0.5);
+  }
+  24% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(75%, -85%) rotate(-17deg) scale(2, 1.5);
+  }
+}
+@media (max-width: 42rem) {
+  .scene picture {
+    position: relative;
+  }
+  .clouds {
+    inset: 0 auto auto 43.5%;
+    width: 20%;
+    height: 9vw;
+  }
+  .steam {
+    top: 12.2vw;
+    height: 4vw;
+  }
+}
