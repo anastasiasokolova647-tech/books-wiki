@@ -65,6 +65,7 @@ jobs:
       - name: Find Bible parallels
         run: |
           node --test tests/bible-parallels.test.mjs
+          node scripts/restore-reviewed-epigraphs.mjs
           node scripts/detect-bible-parallels.mjs --apply
 
       - name: Keep Bible candidates for author review
