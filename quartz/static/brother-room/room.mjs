@@ -97,12 +97,45 @@ byId("open-letters").onclick = () => {
   void refresh()
 }
 const balcony = byId("balcony-view")
+const wind = byId("wind")
+const windAudio = byId("wind-audio")
+windAudio.addEventListener("playing", () => wind.setAttribute("aria-pressed", "true"))
+windAudio.addEventListener("pause", () => wind.setAttribute("aria-pressed", "false"))
+wind.onclick = async () => {
+  if (!windAudio.paused) {
+    windAudio.pause()
+    return
+  }
+  byId("sound-status").textContent = ""
+  try {
+    await windAudio.play()
+  } catch (error) {
+    if (error.name !== "AbortError")
+      byId("sound-status").textContent = "Не вдалося відтворити звук вітру."
+  }
+}
+const stars = balcony.querySelector(".night-stars")
+for (const [x, y, offset] of [
+  [28, 5, 1],
+  [35, 15, 3],
+  [42, 8, 5],
+  [48, 23, 2],
+  [53, 12, 4],
+  [58, 6, 2],
+  [73, 16, 4],
+  [80, 9, 1],
+]) {
+  const star = document.createElement("i")
+  star.style.cssText = `--x:${x}%;--y:${y}%;--delay:-${offset}s`
+  stars.append(star)
+}
 byId("open-balcony").onclick = () => {
   scene.hidden = true
   balcony.hidden = false
   byId("close-balcony").focus({ preventScroll: true })
 }
 byId("close-balcony").onclick = () => {
+  windAudio.pause()
   balcony.hidden = true
   scene.hidden = false
   byId("open-balcony").focus({ preventScroll: true })
@@ -193,6 +226,7 @@ const volume = byId("volume")
 const soundStatus = byId("sound-status")
 function setFireplaceVolume() {
   fireplace.volume = Number(volume.value) / 100
+  windAudio.volume = Number(volume.value) / 210
 }
 setFireplaceVolume()
 volume.addEventListener("input", setFireplaceVolume)

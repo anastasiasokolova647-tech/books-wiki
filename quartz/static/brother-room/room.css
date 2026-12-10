@@ -452,3 +452,103 @@ textarea {
     height: 3.55vw;
   }
 }
+
+.balcony-weather {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  aspect-ratio: 1536 / 506;
+  overflow: hidden;
+  pointer-events: none;
+}
+.balcony-flowers,
+.night-stars {
+  position: absolute;
+  inset: 0;
+}
+.balcony-flowers {
+  background: url(balcony.webp) center / cover no-repeat;
+  animation: flower-sway 7s ease-in-out infinite;
+}
+.balcony-flowers.left {
+  clip-path: polygon(0 49%, 7% 47%, 13% 58%, 13% 72%, 7% 78%, 0 68%);
+  transform-origin: 7% 76%;
+}
+.balcony-flowers.right {
+  clip-path: polygon(89% 55%, 96% 47%, 100% 51%, 100% 68%, 95% 76%, 89% 74%);
+  transform-origin: 95% 77%;
+  animation-delay: -3s;
+}
+@keyframes flower-sway {
+  0%,
+  100% {
+    transform: skewX(0deg);
+  }
+  32% {
+    transform: skewX(1.4deg);
+  }
+  65% {
+    transform: skewX(-0.85deg);
+  }
+}
+.lantern-glow {
+  position: absolute;
+  top: 65%;
+  left: 15%;
+  width: 4.1%;
+  height: 20%;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  background: radial-gradient(ellipse, #ffe5a2a3, #ef9c3238 32%, transparent 65%);
+  animation: lantern-flicker 2.15s ease-in-out infinite;
+}
+.lantern-glow.right {
+  left: 80.75%;
+  animation-delay: -0.9s;
+}
+@keyframes lantern-flicker {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  24% {
+    opacity: 0.92;
+  }
+  44% {
+    opacity: 0.58;
+  }
+  70% {
+    opacity: 1;
+  }
+}
+.night-stars i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: clamp(1px, 0.14vw, 2px);
+  aspect-ratio: 1;
+  background: #f8f5e7;
+  box-shadow: 0 0 4px #d9eaff;
+  border-radius: 50%;
+  opacity: 0;
+  animation: star-twinkle 5.8s var(--delay) ease-in-out infinite;
+}
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  55% {
+    opacity: 0.8;
+  }
+}
+.balcony-wind {
+  right: 4%;
+  bottom: 9%;
+}
+@media (max-width: 42rem) {
+  .balcony-wind {
+    bottom: auto;
+    right: auto;
+  }
+}

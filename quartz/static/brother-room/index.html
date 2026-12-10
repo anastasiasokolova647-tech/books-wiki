@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
     <title>До Брата на чай (не лише опівночі)</title>
-    <link rel="stylesheet" href="room.css?v=4" />
-    <script type="module" src="room.mjs?v=4"></script>
+    <link rel="stylesheet" href="room.css?v=5" />
+    <script type="module" src="room.mjs?v=5"></script>
   </head>
   <body>
     <main>
@@ -42,13 +42,29 @@
           loading="lazy"
         />
         <div class="clouds" aria-hidden="true"><i></i><i></i></div>
+        <div class="balcony-weather" aria-hidden="true">
+          <div class="balcony-flowers left"></div>
+          <div class="balcony-flowers right"></div>
+          <div class="lantern-glow left"></div>
+          <div class="lantern-glow right"></div>
+          <div class="night-stars"></div>
+        </div>
         <button class="zone balcony-return" id="close-balcony" type="button">← До кімнати</button>
+        <button class="zone balcony-wind" id="wind" type="button" aria-pressed="false">
+          Звук вітру
+        </button>
       </section>
       <div class="controls">
         <button type="button" id="motion" aria-pressed="true">Рух</button>
         <button type="button" id="sound" aria-pressed="false">Потріскування каміна</button>
         <label>Гучність <input id="volume" type="range" min="0" max="100" value="35" /></label>
       </div>
+      <audio
+        id="wind-audio"
+        src="../../stabilizer/sounds/wind-scene.mp3"
+        preload="none"
+        loop
+      ></audio>
       <audio id="fireplace" src="fireplace.mp3" preload="none" loop></audio>
       <p id="sound-status" role="status"></p>
       <p class="note">
