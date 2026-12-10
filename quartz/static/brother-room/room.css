@@ -286,31 +286,38 @@ textarea {
   pointer-events: none;
 }
 .clouds {
-  inset: 5% 36.5% 67% 43.5%;
+  inset: 5% 32% 65% 41%;
   overflow: hidden;
-  mask-image: radial-gradient(ellipse at center, #000 33%, transparent 82%);
+  mask-image: linear-gradient(90deg, transparent, #000 9% 91%, transparent);
 }
 .clouds i {
   position: absolute;
-  inset: 8% -45%;
+  left: 0;
+  top: 12%;
+  width: 45%;
+  height: 29%;
   background:
-    radial-gradient(ellipse at 27% 52%, #95a8ca66, transparent 24%),
-    radial-gradient(ellipse at 49% 43%, #91a5c25c, transparent 27%),
-    radial-gradient(ellipse at 71% 56%, #869cc771, transparent 25%);
-  filter: blur(4px);
-  animation: cloud-drift 54s linear infinite;
+    radial-gradient(ellipse 28% 42% at 31% 58%, #9bb0d1b8 24%, transparent 100%),
+    radial-gradient(ellipse 32% 53% at 48% 39%, #a7b9d8c2 16%, transparent 100%),
+    radial-gradient(ellipse 30% 42% at 68% 56%, #829bc5c7 25%, transparent 100%),
+    radial-gradient(ellipse 49% 29% at 50% 70%, #627db1c4 20%, transparent 100%);
+  filter: blur(clamp(1px, 0.16vw, 3px));
+  animation: cloud-drift 33s -14s linear infinite;
 }
 .clouds i:nth-child(2) {
-  animation-delay: -27s;
-  top: 29%;
-  opacity: 0.5;
+  top: 49%;
+  width: 36%;
+  height: 25%;
+  opacity: 0.72;
+  animation-duration: 46s;
+  animation-delay: -32s;
 }
 @keyframes cloud-drift {
   from {
-    transform: translateX(-58%);
+    transform: translateX(-100%);
   }
   to {
-    transform: translateX(58%);
+    transform: translateX(290%);
   }
 }
 .steam {
@@ -359,8 +366,8 @@ textarea {
     position: relative;
   }
   .clouds {
-    inset: 0 auto auto 43.5%;
-    width: 20%;
+    inset: 1vw auto auto 41%;
+    width: 27%;
     height: 9vw;
   }
   .steam {
@@ -374,7 +381,26 @@ textarea {
   object-fit: cover;
 }
 .balcony-view .clouds {
-  inset: 0 14% 58% 12%;
+  inset: 0 11% 65% 9%;
+  width: auto;
+  height: auto;
+}
+.balcony-view .clouds i {
+  width: 28%;
+}
+.balcony-view .clouds i:nth-child(2) {
+  width: 24%;
+}
+.balcony-view .clouds i {
+  animation-name: balcony-cloud-drift;
+}
+@keyframes balcony-cloud-drift {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(430%);
+  }
 }
 .balcony-return {
   left: 4%;
