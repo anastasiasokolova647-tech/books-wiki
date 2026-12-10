@@ -178,47 +178,28 @@ for (let i = 0; i < 35; i++) {
   flake.style.cssText = `--left:${Math.random() * 100}%;--size:${1 + Math.random() * 3}px;--duration:${4 + Math.random() * 7}s;--delay:-${Math.random() * 10}s`
   scene.querySelector(".snow").append(flake)
 }
-let audio, master, timer
+const fireplace = byId("fireplace")
 const sound = byId("sound")
 const volume = byId("volume")
-function crackle() {
-  if (audio?.state !== "running") return
-  const length = Math.floor(audio.sampleRate * (0.024 + Math.random() * 0.035))
-  const buffer = audio.createBuffer(1, length, audio.sampleRate)
-  const data = buffer.getChannelData(0)
-  for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length) ** 3
-  const source = audio.createBufferSource()
-  const filter = audio.createBiquadFilter()
-  filter.type = "bandpass"
-  filter.frequency.value = 550 + Math.random() * 1900
-  source.buffer = buffer
-  source.connect(filter).connect(master)
-  source.start()
-  timer = setTimeout(crackle, 90 + Math.random() * 550)
+const soundStatus = byId("sound-status")
+function setFireplaceVolume() {
+  fireplace.volume = Number(volume.value) / 100
 }
-sound.onclick = async () => {
-  const active = sound.getAttribute("aria-pressed") === "true"
-  if (active) {
-    clearTimeout(timer)
-    await audio.suspend()
-    sound.setAttribute("aria-pressed", "false")
+setFireplaceVolume()
+volume.addEventListener("input", setFireplaceVolume)
+fireplace.addEventListener("playing", () => sound.setAttribute("aria-pressed", "true"))
+fireplace.addEventListener("pause", () => sound.setAttribute("aria-pressed", "false"))
+sound.addEventListener("click", async () => {
+  if (!fireplace.paused) {
+    fireplace.pause()
     return
   }
-  if (!audio) {
-    const Context = window.AudioContext || window.webkitAudioContext
-    if (!Context) return
-    audio = new Context()
-    master = audio.createGain()
-    master.connect(audio.destination)
+  soundStatus.textContent = ""
+  try {
+    await fireplace.play()
+  } catch (error) {
+    if (error.name !== "AbortError") soundStatus.textContent = "Не вдалося відтворити звук каміна."
   }
-  master.gain.value = Number(volume.value) / 350
-  await audio.resume()
-  clearTimeout(timer)
-  sound.setAttribute("aria-pressed", "true")
-  crackle()
-}
-volume.oninput = () => {
-  if (master) master.gain.value = Number(volume.value) / 350
-}
+})
 drawStack()
 void refresh()
