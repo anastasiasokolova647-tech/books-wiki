@@ -90,6 +90,9 @@ jobs:
           mkdir -p public/stabilizer
           cp -R static/stabilizer/. public/stabilizer/
 
+      - name: Add Google Search Console verification
+        run: cp content/google7e8c867af2502c28.html public/google7e8c867af2502c28.html
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
