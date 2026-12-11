@@ -55,6 +55,9 @@ jobs:
       - name: Restore links to moved excerpts (build only)
         run: node scripts/repair-legacy-links.mjs
 
+      - name: Refresh semantic navigation cards
+        run: python3 scripts/semantic-links.py --update-navigation
+
       - name: Audit remaining links and orphan request cards
         run: node scripts/audit-links.mjs
 

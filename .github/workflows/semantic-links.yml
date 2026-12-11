@@ -1,0 +1,33 @@
+name: Check new Markdown links
+on:
+  pull_request:
+    branches: [v5]
+    paths:
+      - "content/**"
+      - "scripts/semantic-links.py"
+      - ".github/workflows/semantic-links.yml"
+  push:
+    branches: [v5]
+    paths:
+      - "content/**"
+      - "scripts/semantic-links.py"
+      - ".github/workflows/semantic-links.yml"
+permissions:
+  contents: read
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Compare the Markdown graph with the previous version
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]] && [[ ! "$BASE_SHA" =~ ^0+$ ]] && git cat-file -e "$BASE_SHA^{commit}"; then
+            python3 scripts/semantic-links.py --check-against "$BASE_SHA"
+          else
+            echo "::error::The base commit is unavailable. Run the link check against the previous v5 commit."
+            exit 1
+          fi
