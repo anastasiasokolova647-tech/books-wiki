@@ -88,6 +88,7 @@ jobs:
         run: |
           node scripts/build-bible-index.mjs
           node scripts/build-postman-pool.mjs
+          node scripts/build-postman-catalog.mjs
           node --test tests/bible-index.test.mjs
 
       - name: Add Stabilizer
