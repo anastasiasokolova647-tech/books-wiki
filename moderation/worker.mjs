@@ -1,3 +1,4 @@
+import { analytics } from "./analytics.mjs"
 import { facebook } from "./facebook.mjs"
 import { classify } from "./policy.mjs"
 
@@ -338,6 +339,8 @@ export default {
     try {
       if (url.pathname === api + "/facebook") return await facebook(request, env, body)
       if (!allowed) return json({}, 403)
+      if (url.pathname.startsWith(api + "/analytics/"))
+        return await analytics(request, env, url, json, authorAllowed)
       if (url.pathname === api + "/brother-room") return await brotherRoom(request, env, url, json)
       if (url.pathname === api + "/tea-room") return await teaRoom(request, env, url, json)
       if (url.pathname === api + "/author-session")
