@@ -15,3 +15,5 @@
 Якщо вам близькі історії, після яких хочеться міцніше обійняти тих, кого любиш, можливо, ця книга теж знайде місце у вашому серці.
 
 ![](https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjhDlCWpxMTFvvresZQJL7Vado-SAqWIWj-fjZRn9nXJJUrrlbOHlZlrVE5BUXtCFbZbygkKFzQjc5erMDOBejLGxmiPKGARQDtv1ptjM-kpuvPtrijU7I0UZgXoCagpRe2doI6pmEwUBhkAHipAABptvnB7x84NVnStjdZJ_tVawmpMx-DTFxa4z7CL95G/s695/%D0%97%D0%BD%D1%96%D0%BC%D0%BE%D0%BA%20%D0%B5%D0%BA%D1%80%D0%B0%D0%BD%D0%B0%202026-07-19%20233919.png)
+
+[[Коли шукаєш відповідь (проза))/Дівчинка-веселка/Дуги роману/Навігація роману|Уривки й дуги роману]]
