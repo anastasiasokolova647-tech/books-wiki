@@ -86,6 +86,7 @@ jobs:
       - name: Build and test Bible index
         run: |
           node scripts/build-bible-index.mjs
+          node scripts/build-postman-pool.mjs
           node --test tests/bible-index.test.mjs
 
       - name: Add Stabilizer
