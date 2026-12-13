@@ -26,6 +26,13 @@ def normalized(value):
                     for piece in value.split("/"))
 
 
+def normalized_path_conflicts(paths):
+    conflicts = defaultdict(set)
+    for path in paths:
+        conflicts[normalized(path)].add(path)
+    return {key: members for key, members in conflicts.items() if len(members) > 1}
+
+
 def parse_links(text):
     text = IGNORE.sub(lambda m: " " * len(m[0]), text)
     for match in LINK.finditer(text):
@@ -104,9 +111,7 @@ def hidden(text):
 def diagnose(files, paths, output):
     incoming, outgoing, defects, edits = graph(files)
     counts = Counter()
-    duplicates = defaultdict(list)
-    for path in files:
-        duplicates[normalized(path)].append(path)
+    duplicates = normalized_path_conflicts(files)
     with output.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.writer(handle)
         writer.writerow(["path", "status", "draft_or_private", "incoming", "outgoing", "works", "normalized_twins", "incoming_paths", "outgoing_paths"])
@@ -125,7 +130,7 @@ def diagnose(files, paths, output):
                 status = "candidate_review" if text.strip() == "---\ndraft: true\n---" else "empty_review"
             counts[status] += 1
             writer.writerow([path, status, hidden(text or ""), len(incoming[path]), len(outgoing[path]), len(works),
-                             json.dumps([m for m in duplicates[normalized(path)] if m != path], ensure_ascii=False),
+                             json.dumps([m for m in sorted(duplicates.get(normalized(path), set())) if m != path], ensure_ascii=False),
                              json.dumps(sorted(incoming[path]), ensure_ascii=False),
                              json.dumps(sorted(outgoing[path]), ensure_ascii=False)])
     print(json.dumps(dict(counts), ensure_ascii=False, sort_keys=True))
@@ -180,9 +185,17 @@ def main():
         new = graph(files)[2] - graph(before)[2]
         for (source, kind, target, reason), n in sorted(new.items()):
             print(f"{source}: {reason} {kind} link to {target} ({n})")
-        if new:
+        previous_conflicts = normalized_path_conflicts(before)
+        new_conflicts = {
+            key: paths
+            for key, paths in normalized_path_conflicts(files).items()
+            if paths - previous_conflicts.get(key, set())
+        }
+        for paths in new_conflicts.values():
+            print("New normalized Markdown path collision: " + " | ".join(sorted(paths)))
+        if new or new_conflicts:
             raise SystemExit(1)
-        print("No new broken or ambiguous links.")
+        print("No new broken links, ambiguous links, or normalized path collisions.")
     if args.fix_spelling:
         _, _, _, edits = graph(files)
         for path, replacements in edits.items():
