@@ -3,7 +3,8 @@
   window.__teaFolderListReady = true
   const chunk = 10
 
-  const semanticHeading = /^(?:запит(?:и)?|емоці(?:я|ї)|що я відчуваю|тіло|як моє тіло|як я реагую|дія|дії|екстракт(?:и)?)$/iu
+  const semanticHeading =
+    /^(?:запит(?:и)?|емоці(?:я|ї)|що я відчуваю|тіло|як моє тіло|як я реагую|дія|дії|екстракт(?:и)?)$/iu
   const proseFolder = "коли-шукаєш-відповідь-(проза))/"
 
   function formatSemanticLinks() {
@@ -32,8 +33,8 @@
 
   function chapterNumber(row) {
     const title = row.querySelector(".desc h3 a")?.textContent.trim() ?? ""
-    return title.match(/^(?:(?:частина|розділ)\s+)?(\d+(?:\.\d+)*)(?!\d)/iu)?.[1]
-      .split(".").map(Number) ?? []
+    const match = title.match(/^(?:(?:частина|розділ)\s+)?(\d+(?:\.\d+)*)(?!\d)/iu)
+    return match ? match[1].split(".").map(Number) : []
   }
 
   function compareChapters(a, b) {
