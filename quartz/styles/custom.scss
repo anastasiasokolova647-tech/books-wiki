@@ -430,3 +430,13 @@ body[data-slug="index"] .article-title {
     cursor: pointer;
   }
 }
+
+/* Semantic links are read individually in work cards. */
+article p.tea-semantic-links > .tea-semantic-link,
+article p.tea-semantic-links > :is(strong, em):has(> .tea-semantic-link) {
+  display: block;
+}
+
+article p.tea-semantic-links > br {
+  display: none;
+}
