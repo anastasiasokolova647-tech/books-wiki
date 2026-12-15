@@ -37,8 +37,8 @@ function drawStack(arriving = false) {
   }
   byId("shared").textContent =
     sharedCount === null
-      ? "Спільна стопка зараз недоступна."
-      : `Спільна стопка · ${sharedCount} конвертів`
+      ? `Конверти на цьому пристрої · ${total}. Спільна стопка зараз недоступна.`
+      : `Конверти біля каміна · ${total}`
 }
 function renderOwn() {
   byId("own-count").textContent = String(letters.length)
