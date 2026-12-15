@@ -188,7 +188,10 @@ byId("save").onclick = async () => {
         referrerPolicy: "no-referrer",
       })
       if (!response.ok) throw Error()
-      persist(letters.map((entry) => (entry.id === letter.id ? { ...entry, shared: true } : entry)))
+      const markedShared = letters.map((entry) =>
+        entry.id === letter.id ? { ...entry, shared: true } : entry,
+      )
+      if (persist(markedShared)) renderOwn()
       await refresh()
     } catch {
       status.textContent = "Лист залишився у тебе. Спільний конверт не вдалося додати."
