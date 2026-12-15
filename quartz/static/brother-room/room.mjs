@@ -41,6 +41,7 @@ function drawStack(arriving = false) {
       : `Спільна стопка · ${sharedCount} конвертів`
 }
 function renderOwn() {
+  byId("own-count").textContent = String(letters.length)
   const list = byId("own")
   list.replaceChildren()
   for (const letter of letters) {
@@ -51,7 +52,7 @@ function renderOwn() {
       editor.value = letter.text
       editing = letter.id
       byId("share").checked = false
-      byId("share").disabled = true
+      byId("share").disabled = Boolean(letter.shared)
       editor.focus()
     }
     const remove = document.createElement("button")
@@ -162,7 +163,7 @@ byId("save").onclick = async () => {
   const letter = saved
     ? { ...saved, text }
     : { id: crypto.randomUUID(), date: Date.now(), text, shared: false }
-  const share = !saved && byId("share").checked
+  const share = !letter.shared && byId("share").checked
   if (
     !persist(
       saved
@@ -191,7 +192,7 @@ byId("save").onclick = async () => {
       await refresh()
     } catch {
       status.textContent = "Лист залишився у тебе. Спільний конверт не вдалося додати."
-      byId("letters").showModal()
+      if (!byId("letters").open) byId("letters").showModal()
     }
   }
 }
