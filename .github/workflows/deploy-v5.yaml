@@ -47,7 +47,7 @@ jobs:
         run: npx quartz plugin install
 
       - name: Format generated maintenance files for style check
-        run: npx prettier --write scripts/audit-internal-links.mjs scripts/audit-links.mjs scripts/repair-legacy-links.mjs static/no-mask/index.html static/walk/index.html scripts/bible-scripture.mjs quartz/static/bible-search/search.mjs
+        run: npx prettier --write scripts/audit-internal-links.mjs scripts/audit-links.mjs scripts/repair-legacy-links.mjs static/no-mask/index.html static/walk/index.html scripts/bible-scripture.mjs quartz/static/bible-search/search.mjs quartz/static/brother-room/index.html quartz/static/lantern/index.html quartz/static/lantern/style.css quartz/static/lantern/app.js scripts/build-lantern-index.mjs scripts/lantern-keys.json quartz/styles/custom.scss
 
       - name: Check types and style
         run: npm run check
@@ -86,6 +86,7 @@ jobs:
 
       - name: Build and test Bible index
         run: |
+          node scripts/build-lantern-index.mjs
           node scripts/build-bible-index.mjs
           node scripts/build-postman-pool.mjs
           node scripts/build-postman-catalog.mjs

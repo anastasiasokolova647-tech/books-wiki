@@ -85,6 +85,7 @@ jobs:
 
       - name: Build and test Bible index
         run: |
+          node scripts/build-lantern-index.mjs
           node scripts/build-bible-index.mjs
           node scripts/build-postman-pool.mjs
           node scripts/build-postman-catalog.mjs

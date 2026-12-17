@@ -440,3 +440,18 @@ article p.tea-semantic-links > :is(strong, em):has(> .tea-semantic-link) {
 article p.tea-semantic-links > br {
   display: none;
 }
+
+/* Accessible catalog: keep sunset outside the reading surface. */
+body[data-slug="phrases-catalog"] .center {
+  background: #122137 !important;
+  color: #fff9f0 !important;
+  border-radius: 20px;
+  padding: clamp(14px, 3vw, 28px);
+}
+body[data-slug="phrases-catalog"] .center :is(h1, h2, h3, p, li, a, .content-meta) {
+  color: #fff9f0 !important;
+}
+body[data-slug="phrases-catalog"] .center a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
