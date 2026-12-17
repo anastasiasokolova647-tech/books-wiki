@@ -19,15 +19,8 @@
         <div class="intro">
           <div class="lantern" aria-hidden="true"><div class="handle"></div><div class="roof"></div><div class="glass"><div class="flame"></div></div><div class="base"></div></div>
           <h1>Фраза, що триматиме</h1>
-          <p>Що сьогодні на твоєму серці?</p>
         </div>
         <section class="room" aria-label="Знайти слова підтримки">
-          <div id="categories" class="categories"></div>
-          <form role="search" class="search" id="search-form">
-            <label for="search-input" class="sr-only">Пошук фраз своїми словами</label>
-            <input id="search-input" type="search" placeholder="Або скажи своїми словами…" autocomplete="off" />
-            <button type="submit" class="quiet">Знайти</button>
-          </form>
           <div class="selection" id="selection" hidden>
             <span id="selection-label"></span><button type="button" id="reset" class="quiet small">Скинути</button>
           </div>
@@ -49,6 +42,13 @@
           </div>
           <p id="status" role="status"></p>
           <div id="saved-list" hidden></div>
+          <p class="state-prompt">Що сьогодні на твоєму серці?</p>
+          <div id="categories" class="categories"></div>
+          <form role="search" class="search" id="search-form">
+            <label for="search-input" class="sr-only">Пошук фраз своїми словами</label>
+            <input id="search-input" type="search" placeholder="Або скажи своїми словами…" autocomplete="off" />
+            <button type="submit" class="quiet">Знайти</button>
+          </form>
         </section>
       </main>
       <footer><a href="../../phrases-catalog">Усі фрази та пов’язані твори</a><span>Анастасія Соколова · Чай опівночі</span></footer>

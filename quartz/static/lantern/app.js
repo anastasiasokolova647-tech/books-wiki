@@ -168,13 +168,14 @@
     for (const g of data.groups) {
       const b = document.createElement("button");
       b.type = "button"; b.dataset.id = g.id; b.textContent = g.label; b.setAttribute("aria-pressed", "false");
-      b.addEventListener("click", () => setMode("group", g.id));
+      b.addEventListener("click", () => { setMode("group", g.id); $("phrase").scrollIntoView({block:"nearest", behavior:"auto"}); });
       $("categories").append(b);
     }
     $("search-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const q = $("search-input").value.trim();
       setMode(q ? "search" : "all", q);
+      $("phrase").scrollIntoView({block:"nearest", behavior:"auto"});
     });
     $("reset").addEventListener("click", () => setMode("all"));
     $("random").addEventListener("click", () => setMode("all"));

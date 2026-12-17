@@ -16,8 +16,8 @@ body {
   min-height: 100vh;
   min-height: 100svh;
   background:
-    linear-gradient(180deg, rgba(9, 16, 29, 0.67), rgba(9, 17, 30, 0.88)),
-    url("../chai-opivnochi-light.png") center center / cover fixed;
+    linear-gradient(180deg, rgba(9, 16, 29, 0.20), rgba(9, 17, 30, 0.48)),
+    url("../chai-opivnochi-bg-2.png") center center / cover fixed;
   background-color: #101b2d;
 }
 .shell { max-width: 800px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 42px) 24px; }
@@ -34,7 +34,7 @@ button[aria-pressed="true"] { border-color: #f1d3b5; background: #3a4c61; box-sh
 .quiet { font-size: 0.89rem; }
 .intro { text-align: center; padding: 16px 0 23px; }
 h1 { font: 600 clamp(1.9rem, 5.5vw, 3rem)/1.15 Georgia, "Times New Roman", serif; letter-spacing: -0.035em; margin: 14px 0 7px; color: #fff9f0; text-shadow: 0 2px 12px #101625; }
-.intro p { color: #f0f3f8; margin: 0; font-size: 1rem; }
+.state-prompt { color: #f0f3f8; margin: 14px 0 12px; font-size: 1rem; font-weight: 600; text-align: center; }
 .lantern { width: 68px; height: 86px; margin: 0 auto; position: relative; filter: drop-shadow(0 0 25px #edaf6a99); }
 .handle { position: absolute; width: 26px; height: 22px; border: 2px solid #d9b48c; border-bottom: 0; border-radius: 22px 22px 0 0; top: 0; left: 21px; }
 .roof { position: absolute; width: 62px; height: 13px; left: 3px; top: 20px; background: #a6805c; clip-path: polygon(17% 0,83% 0,100% 100%,0 100%); }
@@ -44,9 +44,9 @@ h1 { font: 600 clamp(1.9rem, 5.5vw, 3rem)/1.15 Georgia, "Times New Roman", serif
 .room { border-radius: 22px; padding: clamp(14px, 3vw, 26px); background: rgba(14, 27, 45, 0.96); border: 1px solid #4d5b6d; box-shadow: 0 16px 48px #050b1560; }
 .categories { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
 .categories button { font-size: 0.9rem; white-space: normal; overflow-wrap: anywhere; text-align: center; padding: 11px 8px; background: #1d3046; }
-.categories button:last-child { grid-column: auto; }
+.categories button:last-child { grid-column: 1/-1; }
 .categories button[aria-pressed="true"] { background: #42566c; }
-.search { display: flex; gap: 8px; margin: 16px 0; }
+.search { display: flex; gap: 8px; margin: 14px 0 0; }
 .search input { min-width: 0; flex: 1; width: 100%; min-height: 46px; border: 1px solid #6d7a8c; border-radius: 12px; color: var(--ink); background: #0f1c30; padding: 10px 12px; font-size: 1rem; }
 .search input::placeholder { color: #b9c3d3; opacity: 1; }
 .selection { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; color: var(--muted); font-size: .87rem; }
