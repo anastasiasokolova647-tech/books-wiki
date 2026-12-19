@@ -45,6 +45,9 @@ for (const record of data.records) {
       continue
     }
   }
+  if (!record.sources.some((source) => source.href?.startsWith("../../"))) {
+    record.cardHref = await linkTo(record.cardPath)
+  }
   delete record.cardPath
   published.push(record)
 }

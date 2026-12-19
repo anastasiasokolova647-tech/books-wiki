@@ -37,10 +37,29 @@
     try { localStorage.setItem(storageKey, JSON.stringify([...saved])); return true; }
     catch { return false; }
   }
+  function workUrl(record) {
+    const href = record?.sources.find((source) => source.href?.startsWith("../../"))?.href || record?.cardHref;
+    if (!href?.startsWith("../../")) return null;
+    return new URL(href, "https://anastasiasokolova647-tech.github.io/books-wiki/static/lantern/").href;
+  }
+  async function copyWorkLink() {
+    const url = workUrl(current);
+    if (!url) return;
+    try {
+      await navigator.clipboard.writeText(url);
+      status("Посилання скопійовано.");
+    } catch {
+      const link = document.createElement("a");
+      link.href = url;
+      link.textContent = url;
+      $("status").replaceChildren(link);
+    }
+  }
   function render(record) {
     current = record || null;
     $("source").hidden = !record;
     $("actions").hidden = !record;
+    $("copy-work-link").hidden = !workUrl(record);
     $("next").disabled = pool.length < 2;
     if (!record) {
       $("phrase").textContent = mode === "saved" ? "Тут будуть слова, які ти забереш із собою." : "Не знайшли відповідної фрази. Можеш обрати стан або просто запалити ліхтарик.";
@@ -124,6 +143,7 @@
   async function share() {
     if (!current) return;
     const record = current;
+    const link = workUrl(record);
     const canvas = document.createElement("canvas");
     canvas.width = 1080; canvas.height = 1080;
     const ctx = canvas.getContext("2d");
@@ -145,14 +165,15 @@
     const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
     if (!blob) { status("Картинку не вдалося створити."); return; }
     const file = new File([blob], "chai-lantern.png", {type: "image/png"});
-    if (navigator.canShare?.({files:[file]}) && navigator.share) {
-      try { await navigator.share({files:[file], title:"Фраза, що триматиме"}); status("Картинку передано."); return; }
+    const payload = { files: [file], title: "Фраза, що триматиме", ...(link ? { text: link } : {}) };
+    if (navigator.canShare?.(payload) && navigator.share) {
+      try { await navigator.share(payload); status(link ? "Картинку й посилання передано." : "Картинку передано."); return; }
       catch (e) { if (e.name === "AbortError") return; }
     }
     const url = URL.createObjectURL(blob), a = document.createElement("a");
     a.href = url; a.download = file.name; document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
-    status("Картинка готова до збереження.");
+    status(link ? "Картинку збережено окремо. Посилання можна скопіювати кнопкою поруч." : "Картинка готова до збереження.");
   }
   async function init() {
     try {
@@ -182,6 +203,7 @@
     $("next").addEventListener("click", () => { status(""); pick(); });
     $("save").addEventListener("click", toggleSave);
     $("collection").addEventListener("click", () => setMode(mode === "saved" ? "all" : "saved"));
+    $("copy-work-link").addEventListener("click", copyWorkLink);
     $("share").addEventListener("click", () => share().catch(() => status("Не вдалося поділитися. Спробуй ще раз.")));
     $("random").disabled = false;
     setMode("all");
