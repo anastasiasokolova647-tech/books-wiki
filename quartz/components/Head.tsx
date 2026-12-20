@@ -45,7 +45,8 @@ export default (() => {
 
     const usesCustomOgImage = ctx.cfg.plugins.emitters.some((e) => e.name === "CustomOgImages")
 
-    const ogImageDefaultPath = `https://${cfg.baseUrl}/static/og-image.png`
+    const isHome = fileData.slug === "index"
+    const ogImageDefaultPath = `https://${cfg.baseUrl}/static/${isHome ? "tea-share.jpg" : "og-image.png"}`
 
     const coreStylesheet = css[0]?.content
 
@@ -110,7 +111,9 @@ export default (() => {
 
             <meta name="twitter:image" content={ogImageDefaultPath} />
 
-            <meta property="og:image:type" content="image/png" />
+            <meta property="og:image:type" content={isHome ? "image/jpeg" : "image/png"} />
+            {isHome && <meta property="og:image:width" content="1200" />}
+            {isHome && <meta property="og:image:height" content="630" />}
           </>
         )}
 
