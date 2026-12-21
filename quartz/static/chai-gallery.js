@@ -39,6 +39,13 @@
       original: false,
     },
     {
+      file: "chai-gallery/rest/soft-afternoon.webp",
+      kind: "day",
+      title: "Після дощу",
+      mood: "rest",
+      original: false,
+    },
+    {
       file: "chai-opivnochi-bg-2.png",
       kind: "night",
       title: "Оригінальний нічний",
