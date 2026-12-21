@@ -3,6 +3,11 @@
   window.__chaiGalleryLoaded = true
   const ROOT = "/books-wiki/static/"
   const pictures = [
+    { file: "chai-gallery/cry/night-haven.webp", kind: "night", title: "Нічна пристань", mood: "cry", original: false },
+    { file: "chai-gallery/cry/under-blanket.webp", kind: "night", title: "Під ковдрою", mood: "cry", original: false },
+    { file: "chai-gallery/cry/coastal-hideaway.webp", kind: "night", title: "Далеко від світу", mood: "cry", original: false },
+    { file: "chai-gallery/cry/rainy-garden.webp", kind: "night", title: "Нехай дощ поплаче зі мною", mood: "cry", original: false },
+    { file: "chai-gallery/rest/winter-home.webp", kind: "night", title: "Зимовий дім", mood: "rest", original: false },
     {
       file: "chai-opivnochi-bg-2.png",
       kind: "night",
@@ -40,7 +45,8 @@
       localStorage.setItem(k, v)
     } catch {}
   }
-  let selected = read(key, pictures[0].file)
+  let selected = read(key, "chai-opivnochi-bg-2.png")
+  if (!pictures.some((p) => p.file === selected)) selected = "chai-opivnochi-bg-2.png"
   let auto = read(autoKey, "off") === "on"
   const mode = () =>
     document.documentElement.getAttribute("saved-theme") === "light" ? "day" : "night"
@@ -49,7 +55,7 @@
     return h >= 7 && h < 19 ? "day" : "night"
   }
   function apply() {
-    const candidates = pictures.filter((p) => p.kind === hourMode())
+    const candidates = pictures.filter((p) => !p.mood && p.kind === hourMode())
     const today = Math.floor(Date.now() / 86400000)
     const file = auto ? candidates[today % candidates.length].file : selected
     document.documentElement.style.setProperty("--chai-gallery-image", `url("${ROOT}${file}")`)
@@ -83,7 +89,17 @@
       <div class="chai-gallery-inner"><label class="chai-gallery-switch"><input id="chai-gallery-auto" type="checkbox"> Автоматично змінювати день / ніч (новий краєвид щодня)</label>
       <div class="chai-gallery-grid"></div></div>`
     const grid = panel.querySelector(".chai-gallery-grid")
+    const sections = { cry: "Хочу поплакати", rest: "Хочу тиші і відпочинку", study: "Хочу вчитися й досліджувати", nature: "Хочу побути на природі", sleep: "Хочу спати", support: "Хочу підтримки", classic: "Попередні фони" }
+    let previousGroup = null
     pictures.forEach((p) => {
+      const group = p.mood || "classic"
+      if (group !== previousGroup) {
+        const heading = document.createElement("h3")
+        heading.textContent = sections[group]
+        heading.style.cssText = "grid-column: 1 / -1; margin: 10px 0 2px; font: 600 14px system-ui, sans-serif; color: #fff0e3;"
+        grid.appendChild(heading)
+        previousGroup = group
+      }
       const b = document.createElement("button")
       b.type = "button"
       b.dataset.chaiPick = p.file
