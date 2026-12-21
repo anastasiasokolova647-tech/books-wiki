@@ -20,7 +20,7 @@
 #tea-presence-scene {
   position: fixed;
   inset: 0;
-  z-index: 2147483647;
+  z-index: 2147483646;
   width: 100%;
   height: 100%;
   border: 0;
@@ -94,4 +94,44 @@
 
 #tea-presence-status:empty {
   display: none;
+}
+
+#tea-presence-mini {
+  position: fixed;
+  left: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100vw - 24px);
+  padding: 4px;
+  border: 1px solid #91816c;
+  border-radius: 999px;
+  background: #131d26e8;
+  color: #fff0e3;
+}
+
+#tea-presence-mini button {
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  min-height: 40px;
+  padding: 6px 10px;
+  font: inherit;
+  cursor: pointer;
+}
+
+#tea-mini-title {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#tea-youtube-playlists a {
+  display: block;
+  padding: 6px 0;
+  color: #f4c48e;
 }
