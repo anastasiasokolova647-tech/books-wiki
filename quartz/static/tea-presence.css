@@ -135,3 +135,53 @@
   padding: 6px 0;
   color: #f4c48e;
 }
+
+#tea-youtube-dock {
+  position: fixed;
+  right: 12px;
+  bottom: max(64px, env(safe-area-inset-bottom));
+  z-index: 2147483647;
+  width: min(320px, calc(100vw - 24px));
+  min-width: 200px;
+  padding: 6px;
+  box-sizing: border-box;
+  border: 1px solid #91816c;
+  border-radius: 12px;
+  background: #131d26;
+  color: #fff0e3;
+}
+
+.tea-youtube-frame iframe {
+  display: block;
+  width: 100%;
+  min-width: 200px;
+  height: 200px;
+  border: 0;
+}
+
+#tea-youtube-dock button {
+  color: inherit;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  padding: 8px;
+  cursor: pointer;
+}
+
+#tea-youtube-playlists button {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  text-align: left;
+}
+
+#tea-presence-audio {
+  z-index: 2147483647;
+}
+
+@media (max-width: 680px) {
+  #tea-youtube-dock:not([hidden]) ~ #tea-presence-audio {
+    bottom: 320px;
+    max-height: calc(100dvh - 332px);
+  }
+}

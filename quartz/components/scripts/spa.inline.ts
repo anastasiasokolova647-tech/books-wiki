@@ -108,6 +108,15 @@ async function _navigate(url: URL, isBack: boolean = false) {
   html.body.appendChild(announcer)
 
   document.querySelector(".navigation-progress")?.remove()
+  // Keep the live media iframe at the same child index so micromorph never replaces it.
+  const playerShell = document.getElementById("tea-presence-shell")
+  if (playerShell?.parentNode === document.body) {
+    const index = Array.from(document.body.childNodes).indexOf(playerShell)
+    while (html.body.childNodes.length < index) {
+      html.body.appendChild(html.createComment("media persistence"))
+    }
+    html.body.insertBefore(playerShell.cloneNode(true), html.body.childNodes.item(index))
+  }
   micromorph(document.body, html.body)
 
   // scroll into place and add history
