@@ -3,11 +3,41 @@
   window.__chaiGalleryLoaded = true
   const ROOT = "/books-wiki/static/"
   const pictures = [
-    { file: "chai-gallery/cry/night-haven.webp", kind: "night", title: "Нічна пристань", mood: "cry", original: false },
-    { file: "chai-gallery/cry/under-blanket.webp", kind: "night", title: "Під ковдрою", mood: "cry", original: false },
-    { file: "chai-gallery/cry/coastal-hideaway.webp", kind: "night", title: "Далеко від світу", mood: "cry", original: false },
-    { file: "chai-gallery/cry/rainy-garden.webp", kind: "night", title: "Нехай дощ поплаче зі мною", mood: "cry", original: false },
-    { file: "chai-gallery/rest/winter-home.webp", kind: "night", title: "Зимовий дім", mood: "rest", original: false },
+    {
+      file: "chai-gallery/cry/night-haven.webp",
+      kind: "night",
+      title: "Нічна пристань",
+      mood: "cry",
+      original: false,
+    },
+    {
+      file: "chai-gallery/cry/under-blanket.webp",
+      kind: "night",
+      title: "Під ковдрою",
+      mood: "cry",
+      original: false,
+    },
+    {
+      file: "chai-gallery/cry/coastal-hideaway.webp",
+      kind: "night",
+      title: "Далеко від світу",
+      mood: "cry",
+      original: false,
+    },
+    {
+      file: "chai-gallery/cry/rainy-garden.webp",
+      kind: "night",
+      title: "Нехай дощ поплаче зі мною",
+      mood: "cry",
+      original: false,
+    },
+    {
+      file: "chai-gallery/rest/winter-home.webp",
+      kind: "night",
+      title: "Зимовий дім",
+      mood: "rest",
+      original: false,
+    },
     {
       file: "chai-opivnochi-bg-2.png",
       kind: "night",
@@ -89,14 +119,23 @@
       <div class="chai-gallery-inner"><label class="chai-gallery-switch"><input id="chai-gallery-auto" type="checkbox"> Автоматично змінювати день / ніч (новий краєвид щодня)</label>
       <div class="chai-gallery-grid"></div></div>`
     const grid = panel.querySelector(".chai-gallery-grid")
-    const sections = { cry: "Хочу поплакати", rest: "Хочу тиші і відпочинку", study: "Хочу вчитися й досліджувати", nature: "Хочу побути на природі", sleep: "Хочу спати", support: "Хочу підтримки", classic: "Попередні фони" }
+    const sections = {
+      cry: "Хочу поплакати",
+      rest: "Хочу тиші і відпочинку",
+      study: "Хочу вчитися й досліджувати",
+      nature: "Хочу побути на природі",
+      sleep: "Хочу спати",
+      support: "Хочу підтримки",
+      classic: "Попередні фони",
+    }
     let previousGroup = null
     pictures.forEach((p) => {
       const group = p.mood || "classic"
       if (group !== previousGroup) {
         const heading = document.createElement("h3")
         heading.textContent = sections[group]
-        heading.style.cssText = "grid-column: 1 / -1; margin: 10px 0 2px; font: 600 14px system-ui, sans-serif; color: #fff0e3;"
+        heading.style.cssText =
+          "grid-column: 1 / -1; margin: 10px 0 2px; font: 600 14px system-ui, sans-serif; color: #fff0e3;"
         grid.appendChild(heading)
         previousGroup = group
       }
