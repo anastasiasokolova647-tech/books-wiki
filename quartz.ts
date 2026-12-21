@@ -2,7 +2,6 @@ import TeaNavigation from "./quartz/components/TeaNavigation"
 import { loadQuartzConfig, loadQuartzLayout } from "./quartz/plugins/loader/config-loader"
 import { componentRegistry } from "./quartz/components/registry"
 import type { QuartzComponent } from "./quartz/components/types"
-import ListeningSpace from "./quartz/components/ListeningSpace"
 import FeedbackCards from "./quartz/components/FeedbackCards"
 
 const PWARegistration = () => {
@@ -57,7 +56,6 @@ document.addEventListener("nav", ensureMenuHint)
   return component
 }
 componentRegistry.register("PWARegistration", PWARegistration, "local")
-componentRegistry.register("ListeningSpace", ListeningSpace, "local")
 componentRegistry.register("FeedbackCards", FeedbackCards, "local")
 componentRegistry.register("TeaNavigation", TeaNavigation, "local")
 const config = await loadQuartzConfig()
