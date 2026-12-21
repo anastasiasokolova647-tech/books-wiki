@@ -61,7 +61,8 @@
   border-radius: 16px;
   background: #131d26;
   color: #fff0e3;
-  font: 14px system-ui, sans-serif;
+  font-size: 14px;
+  font-family: system-ui, sans-serif;
   box-shadow: 0 8px 32px #0008;
 }
 
