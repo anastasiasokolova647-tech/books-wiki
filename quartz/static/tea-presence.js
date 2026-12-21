@@ -372,7 +372,8 @@
   new MutationObserver((mutations) => {
     const addedFrame = mutations.some((mutation) =>
       Array.from(mutation.addedNodes).some(
-        (node) => node instanceof Element && (node.matches("iframe") || node.querySelector("iframe")),
+        (node) =>
+          node instanceof Element && (node.matches("iframe") || node.querySelector("iframe")),
       ),
     )
     if (addedFrame) observeArticleVideos()
