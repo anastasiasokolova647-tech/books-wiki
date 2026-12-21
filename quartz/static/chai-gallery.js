@@ -46,6 +46,20 @@
       original: false,
     },
     {
+      file: "chai-gallery/rest/lake-evening.webp",
+      kind: "night",
+      title: "Вечір біля озера",
+      mood: "rest",
+      original: false,
+    },
+    {
+      file: "chai-gallery/rest/spring-rain.webp",
+      kind: "day",
+      title: "Весняна кімната",
+      mood: "rest",
+      original: false,
+    },
+    {
       file: "chai-opivnochi-bg-2.png",
       kind: "night",
       title: "Оригінальний нічний",

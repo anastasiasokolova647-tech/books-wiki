@@ -1,0 +1,96 @@
+#tea-presence-enter,
+#tea-presence-music {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 12px 20px;
+  border: 1px solid #d49b77;
+  border-radius: 999px;
+  background: #14243a;
+  color: #fff9f0;
+  font: inherit;
+  cursor: pointer;
+}
+
+#tea-presence-shell [hidden],
+#tea-presence-shell[hidden] {
+  display: none !important;
+}
+
+#tea-presence-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  outline: none;
+  background-color: #172330;
+  background-image: var(--chai-gallery-image, url("./chai-opivnochi-bg-2.png"));
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+:root[data-tea-presence="on"],
+:root[data-tea-presence="on"] body {
+  overflow: hidden !important;
+}
+
+:root[data-tea-presence="on"] body > :not(#tea-presence-shell) {
+  display: none !important;
+}
+
+#tea-presence-audio {
+  position: fixed;
+  left: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 10001;
+  width: min(320px, calc(100vw - 24px));
+  max-height: 75vh;
+  box-sizing: border-box;
+  overflow: auto;
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #c7a48c;
+  border-radius: 16px;
+  background: #131d26;
+  color: #fff0e3;
+  font: 14px system-ui, sans-serif;
+  box-shadow: 0 8px 32px #0008;
+}
+
+#tea-presence-audio audio,
+#tea-presence-audio select,
+#tea-presence-audio input {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+#tea-presence-audio button,
+#tea-presence-audio select {
+  border: 1px solid #c7a48c;
+  border-radius: 8px;
+  padding: 8px;
+  background: #29353b;
+  color: #fff0e3;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tea-presence-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#tea-presence-status:empty {
+  display: none;
+}
