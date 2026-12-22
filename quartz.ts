@@ -49,8 +49,19 @@ function ensureMenuHint() {
   center.insertBefore(hint, center.firstChild)
 }
 
+function ensureAuthorCopyright() {
+  const footer = document.querySelector("footer")
+  if (!footer || footer.querySelector(".tea-author-copyright")) return
+  const copyright = document.createElement("p")
+  copyright.className = "tea-author-copyright"
+  copyright.textContent = "© Соколова Анастасія"
+  footer.appendChild(copyright)
+}
+
 ensureMenuHint()
+ensureAuthorCopyright()
 document.addEventListener("nav", ensureMenuHint)
+document.addEventListener("nav", ensureAuthorCopyright)
 `
 
   return component
