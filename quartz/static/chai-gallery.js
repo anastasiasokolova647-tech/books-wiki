@@ -101,7 +101,7 @@
   let auto = read(autoKey, "off") === "on"
   const motionKey = "chai-motion-v1"
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)")
-  let motionMode = read(motionKey, "minimal")
+  let motionMode = read(motionKey, "living")
   if (!["living", "minimal", "off"].includes(motionMode)) motionMode = "minimal"
   let motionModule
   let motionRevision = 0
@@ -109,7 +109,7 @@
     const revision = ++motionRevision
     const mode = reducedMotion.matches ? "off" : motionMode
     if (!motionModule && mode === "off") return
-    motionModule ??= import("./chai-motion.js?v=2")
+    motionModule ??= import("./chai-motion.js?v=3")
     motionModule
       .then(({ update }) => {
         if (revision === motionRevision) update(file, ROOT + file, mode)

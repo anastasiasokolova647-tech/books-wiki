@@ -1,14 +1,14 @@
 import scenes from "./chai-motion-scenes.js?v=2"
 
 const effects = {
-  cloud: { x: 7, y: 0.6, seconds: 38, opacity: 0.62 },
-  leaves: { x: 2.2, y: 1.1, seconds: 12, opacity: 0.7 },
-  water: { x: 3.9, y: 1.8, seconds: 8, opacity: 0.78 },
-  reflection: { x: 3.4, y: 1.6, seconds: 7, opacity: 0.82 },
-  stream: { x: 0.6, y: 2.2, seconds: 6, opacity: 0.64 },
-  flame: { x: 0, y: 0, seconds: 5, opacity: 0.8 },
-  rain: { x: 0.8, y: 2.5, seconds: 12, opacity: 0.5 },
-  snow: { x: 0.65, y: 1.25, seconds: 16, opacity: 0.47 },
+  cloud: { x: 13, y: 1.4, seconds: 23, opacity: 0.79 },
+  leaves: { x: 7.4, y: 3.2, seconds: 8, opacity: 0.86 },
+  water: { x: 7.3, y: 3.4, seconds: 6.2, opacity: 0.88 },
+  reflection: { x: 6.6, y: 3.2, seconds: 6, opacity: 0.9 },
+  stream: { x: 1.8, y: 6.8, seconds: 5.2, opacity: 0.87 },
+  flame: { x: 0, y: 0, seconds: 4.5, opacity: 0.87 },
+  rain: { x: 0, y: 0, seconds: 7.2, opacity: 0.79 },
+  snow: { x: 0, y: 0, seconds: 10, opacity: 0.75 },
 }
 
 const root = document.documentElement
@@ -82,7 +82,7 @@ function layout() {
     Object.assign(texture.style, {
       backgroundImage: `${gradient}, url("${request.url}")`,
       backgroundSize: `${box.width}px ${box.height}px, ${width}px ${height}px`,
-      backgroundPosition: `${box.left - patchX + 8}px ${box.top - patchY + 8}px, ${left - patchX + 8}px ${top - patchY + 8}px`,
+      backgroundPosition: `${box.left - patchX + 16}px ${box.top - patchY + 16}px, ${left - patchX + 16}px ${top - patchY + 16}px`,
     })
   }
 }
@@ -96,16 +96,17 @@ function queueLayout() {
 function addPatch(region, index, minimal) {
   const [kind] = region
   const { x, y, seconds, opacity } = effects[kind]
-  const strength = minimal ? 0.7 : 1
+  const strength = minimal ? 0.54 : 1
   const mask = document.createElement("div")
   mask.className = "chai-motion-mask"
   mask.dataset.effect = kind
   mask.style.opacity = String(opacity * (minimal ? 0.88 : 1))
   if (kind === "rain" || kind === "snow") {
     const positions = [
-      [31, 14],
-      [58, 31],
-      [70, 5],
+      [34, 17],
+      [55, 24],
+      [66, 12],
+      [45, 37],
     ]
     positions.slice(0, minimal ? 1 : positions.length).forEach(([left, top], offset) => {
       const drop = document.createElement("i")
@@ -113,7 +114,7 @@ function addPatch(region, index, minimal) {
       drop.style.left = `${left}%`
       drop.style.top = `${top}%`
       drop.style.animationDuration = `${seconds + offset * 3.7}s`
-      drop.style.animationDelay = `-${index * 2.9 + offset * 5.2}s`
+      drop.style.animationDelay = `-${1.2 + index * 2.9 + offset * 2.1}s`
       mask.append(drop)
     })
     layer.append(mask)

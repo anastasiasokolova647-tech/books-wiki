@@ -105,7 +105,7 @@
 }
 .chai-motion-texture {
   position: absolute;
-  inset: -8px;
+  inset: -16px;
   background-repeat: no-repeat;
   animation: chai-local-drift ease-in-out infinite;
 }
@@ -130,13 +130,13 @@
     filter: brightness(1);
   }
   27% {
-    filter: brightness(1.055);
+    filter: brightness(1.16);
   }
   54% {
     filter: brightness(0.985);
   }
   76% {
-    filter: brightness(1.029);
+    filter: brightness(1.08);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -157,15 +157,15 @@
 .chai-motion-drop {
   position: absolute;
   width: 1px;
-  height: 13px;
+  height: 21px;
   border-radius: 50%;
-  background: linear-gradient(transparent, #d9e7ed5c);
+  background: linear-gradient(transparent, #d9e7ed8a);
   animation: chai-rain linear infinite;
 }
 .chai-motion-mask[data-effect="snow"] .chai-motion-drop {
   width: 2px;
   height: 2px;
-  background: #e4ecf1a0;
+  background: #e4ecf1bd;
   animation-name: chai-snow;
 }
 @keyframes chai-rain {
@@ -216,7 +216,7 @@
   }
   31% {
     transform: translate(var(--chai-motion-x), var(--chai-motion-y));
-    filter: brightness(1.09);
+    filter: brightness(1.15);
   }
   71% {
     transform: translate(calc(var(--chai-motion-x) * -0.57), calc(var(--chai-motion-y) * -0.46));
