@@ -204,3 +204,22 @@
     transform: translate(-2px, 53px);
   }
 }
+
+.chai-motion-mask[data-effect="reflection"] .chai-motion-texture {
+  animation-name: chai-moon-reflection;
+}
+@keyframes chai-moon-reflection {
+  0%,
+  100% {
+    transform: translate(0, 0);
+    filter: brightness(1);
+  }
+  31% {
+    transform: translate(var(--chai-motion-x), var(--chai-motion-y));
+    filter: brightness(1.09);
+  }
+  71% {
+    transform: translate(calc(var(--chai-motion-x) * -0.57), calc(var(--chai-motion-y) * -0.46));
+    filter: brightness(0.97);
+  }
+}

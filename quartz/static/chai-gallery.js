@@ -109,7 +109,7 @@
     const revision = ++motionRevision
     const mode = reducedMotion.matches ? "off" : motionMode
     if (!motionModule && mode === "off") return
-    motionModule ??= import("./chai-motion.js?v=1")
+    motionModule ??= import("./chai-motion.js?v=2")
     motionModule
       .then(({ update }) => {
         if (revision === motionRevision) update(file, ROOT + file, mode)
@@ -136,6 +136,8 @@
     )
     document.documentElement.setAttribute("data-chai-gallery", "active")
     applyMotion(file)
+    const motionNote = document.querySelector("#chai-motion-system-note")
+    if (motionNote) motionNote.hidden = !reducedMotion.matches || motionMode === "off"
     const label = document.querySelector("#chai-gallery-current")
     if (label)
       label.textContent =
@@ -157,6 +159,7 @@
       <label class="chai-gallery-switch chai-motion-setting" for="chai-motion-mode">Живий простір
       <select id="chai-motion-mode"><option value="living">Живий простір</option>
       <option value="minimal">Мінімальний рух</option><option value="off">Без анімації</option></select></label>
+      <small id="chai-motion-system-note" hidden>Рух призупинено системним налаштуванням.</small>
       <div class="chai-gallery-grid"></div></div>`
     const motionSelect = panel.querySelector("#chai-motion-mode")
     motionSelect.value = motionMode

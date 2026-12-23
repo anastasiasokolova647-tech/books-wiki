@@ -1,9 +1,10 @@
-import scenes from "./chai-motion-scenes.js?v=1"
+import scenes from "./chai-motion-scenes.js?v=2"
 
 const effects = {
-  cloud: { x: 5, y: 0.5, seconds: 48, opacity: 0.48 },
+  cloud: { x: 7, y: 0.6, seconds: 38, opacity: 0.62 },
   leaves: { x: 2.2, y: 1.1, seconds: 12, opacity: 0.7 },
-  water: { x: 2.1, y: 1.1, seconds: 9, opacity: 0.64 },
+  water: { x: 3.9, y: 1.8, seconds: 8, opacity: 0.78 },
+  reflection: { x: 3.4, y: 1.6, seconds: 7, opacity: 0.82 },
   stream: { x: 0.6, y: 2.2, seconds: 6, opacity: 0.64 },
   flame: { x: 0, y: 0, seconds: 5, opacity: 0.8 },
   rain: { x: 0.8, y: 2.5, seconds: 12, opacity: 0.5 },
@@ -63,7 +64,12 @@ function layout() {
       patchY < viewportHeight &&
       patchY + patchHeight > 0
     // Avoid large compositing surfaces on very long mobile articles.
-    mask.hidden = !visible || remaining === 0 || patchWidth * patchHeight > 1200000
+    const centerVisible = left + x * width > 0 && left + x * width < viewportWidth
+    mask.hidden =
+      !visible ||
+      (isMobile && !centerVisible) ||
+      remaining === 0 ||
+      patchWidth * patchHeight > 1200000
     if (mask.hidden) continue
     remaining--
     Object.assign(mask.style, {
@@ -90,11 +96,11 @@ function queueLayout() {
 function addPatch(region, index, minimal) {
   const [kind] = region
   const { x, y, seconds, opacity } = effects[kind]
-  const strength = minimal ? 0.48 : 1
+  const strength = minimal ? 0.7 : 1
   const mask = document.createElement("div")
   mask.className = "chai-motion-mask"
   mask.dataset.effect = kind
-  mask.style.opacity = String(opacity * (minimal ? 0.72 : 1))
+  mask.style.opacity = String(opacity * (minimal ? 0.88 : 1))
   if (kind === "rain" || kind === "snow") {
     const positions = [
       [31, 14],
