@@ -128,8 +128,8 @@ export default (() => {
         {/* Р†РєРѕРЅРєР° */}
         <link rel="icon" href={iconPath} />
 
-        <link rel="stylesheet" href="/books-wiki/static/chai-gallery.css?v=1" />
-        <script src="/books-wiki/static/chai-gallery.js?v=3" defer />
+        <link rel="stylesheet" href="/books-wiki/static/chai-gallery.css?v=2" />
+        <script src="/books-wiki/static/chai-gallery.js?v=4" defer />
         <link rel="stylesheet" href="/books-wiki/static/tea-presence.css?v=3" />
         <script src="/books-wiki/static/tea-presence.js?v=3" defer />
         {/* PWA manifest */}

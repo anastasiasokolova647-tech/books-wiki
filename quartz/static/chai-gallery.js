@@ -99,8 +99,23 @@
   let selected = read(key, "chai-opivnochi-bg-2.png")
   if (!pictures.some((p) => p.file === selected)) selected = "chai-opivnochi-bg-2.png"
   let auto = read(autoKey, "off") === "on"
-  const mode = () =>
-    document.documentElement.getAttribute("saved-theme") === "light" ? "day" : "night"
+  const motionKey = "chai-motion-v1"
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)")
+  let motionMode = read(motionKey, "minimal")
+  if (!["living", "minimal", "off"].includes(motionMode)) motionMode = "minimal"
+  let motionModule
+  let motionRevision = 0
+  function applyMotion(file) {
+    const revision = ++motionRevision
+    const mode = reducedMotion.matches ? "off" : motionMode
+    if (!motionModule && mode === "off") return
+    motionModule ??= import("./chai-motion.js?v=1")
+    motionModule
+      .then(({ update }) => {
+        if (revision === motionRevision) update(file, ROOT + file, mode)
+      })
+      .catch(() => {})
+  }
   const hourMode = () => {
     const h = new Date().getHours()
     return h >= 7 && h < 19 ? "day" : "night"
@@ -120,6 +135,7 @@
       "important",
     )
     document.documentElement.setAttribute("data-chai-gallery", "active")
+    applyMotion(file)
     const label = document.querySelector("#chai-gallery-current")
     if (label)
       label.textContent =
@@ -138,7 +154,17 @@
     panel.id = "chai-gallery-panel"
     panel.innerHTML = `<summary>🌿 Фони <span id="chai-gallery-current"></span></summary>
       <div class="chai-gallery-inner"><label class="chai-gallery-switch"><input id="chai-gallery-auto" type="checkbox"> Автоматично змінювати день / ніч (новий краєвид щодня)</label>
+      <label class="chai-gallery-switch chai-motion-setting" for="chai-motion-mode">Живий простір
+      <select id="chai-motion-mode"><option value="living">Живий простір</option>
+      <option value="minimal">Мінімальний рух</option><option value="off">Без анімації</option></select></label>
       <div class="chai-gallery-grid"></div></div>`
+    const motionSelect = panel.querySelector("#chai-motion-mode")
+    motionSelect.value = motionMode
+    motionSelect.addEventListener("change", () => {
+      motionMode = motionSelect.value
+      save(motionKey, motionMode)
+      apply()
+    })
     const grid = panel.querySelector(".chai-gallery-grid")
     const sections = {
       cry: "Хочу поплакати",
@@ -195,5 +221,10 @@
     if (auto && !document.hidden) apply()
   }, 60000)
   window.matchMedia("(max-width: 800px)").addEventListener("change", apply)
-  apply()
+  reducedMotion.addEventListener("change", apply)
+  new MutationObserver(apply).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["saved-theme"],
+  })
+  if (document.body) apply()
 })()

@@ -76,3 +76,131 @@
   display: block;
   padding: 4px 0;
 }
+
+.chai-motion-setting {
+  justify-content: space-between;
+}
+.chai-motion-setting select {
+  max-width: 58%;
+  color: #fff0e3;
+  background: #29353b;
+  border: 1px solid #c7a48c;
+  border-radius: 6px;
+  padding: 5px;
+}
+:root[data-chai-gallery="active"] body {
+  isolation: isolate;
+}
+#chai-motion-layer {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+}
+.chai-motion-mask {
+  position: absolute;
+  overflow: hidden;
+  mask-image: radial-gradient(ellipse closest-side, #000 32%, transparent 100%);
+}
+.chai-motion-texture {
+  position: absolute;
+  inset: -8px;
+  background-repeat: no-repeat;
+  animation: chai-local-drift ease-in-out infinite;
+}
+.chai-motion-mask[data-effect="flame"] .chai-motion-texture {
+  animation-name: chai-local-flame;
+}
+@keyframes chai-local-drift {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  31% {
+    transform: translate(var(--chai-motion-x), var(--chai-motion-y));
+  }
+  71% {
+    transform: translate(calc(var(--chai-motion-x) * -0.57), calc(var(--chai-motion-y) * -0.46));
+  }
+}
+@keyframes chai-local-flame {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  27% {
+    filter: brightness(1.055);
+  }
+  54% {
+    filter: brightness(0.985);
+  }
+  76% {
+    filter: brightness(1.029);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #chai-motion-layer {
+    display: none;
+  }
+}
+:fullscreen #chai-gallery-panel {
+  opacity: 0.32;
+}
+:fullscreen #chai-gallery-panel:is(:hover, :focus-within, [open]) {
+  opacity: 1;
+}
+
+.chai-motion-mask[hidden] {
+  display: none;
+}
+.chai-motion-drop {
+  position: absolute;
+  width: 1px;
+  height: 13px;
+  border-radius: 50%;
+  background: linear-gradient(transparent, #d9e7ed5c);
+  animation: chai-rain linear infinite;
+}
+.chai-motion-mask[data-effect="snow"] .chai-motion-drop {
+  width: 2px;
+  height: 2px;
+  background: #e4ecf1a0;
+  animation-name: chai-snow;
+}
+@keyframes chai-rain {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  20% {
+    opacity: 0.7;
+  }
+  62% {
+    opacity: 0.46;
+    transform: translateY(28px);
+  }
+  80% {
+    opacity: 0;
+    transform: translateY(37px);
+  }
+}
+@keyframes chai-snow {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  24% {
+    opacity: 0.59;
+  }
+  67% {
+    opacity: 0.43;
+    transform: translate(3px, 42px);
+  }
+  86% {
+    opacity: 0;
+    transform: translate(-2px, 53px);
+  }
+}
