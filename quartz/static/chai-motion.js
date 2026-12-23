@@ -1,4 +1,4 @@
-import scenes from "./chai-motion-scenes.js?v=3"
+import scenes from "./chai-motion-scenes.js?v=4"
 
 const effects = {
   cloud: { x: 13, y: 1.4, seconds: 23, opacity: 0.79 },
@@ -8,6 +8,7 @@ const effects = {
   stream: { x: 1.8, y: 6.8, seconds: 5.2, opacity: 0.87 },
   flame: { x: 0, y: 0, seconds: 4.5, opacity: 0.87 },
   rain: { x: 0, y: 0, seconds: 7.2, opacity: 0.79 },
+  steam: { x: 0, y: 0, seconds: 5.4, opacity: 0.74 },
   snow: { x: 0, y: 0, seconds: 10, opacity: 0.75 },
 }
 
@@ -101,13 +102,20 @@ function addPatch(region, index, minimal) {
   mask.className = "chai-motion-mask"
   mask.dataset.effect = kind
   mask.style.opacity = String(opacity * (minimal ? 0.88 : 1))
-  if (kind === "rain" || kind === "snow") {
-    const positions = [
-      [34, 17],
-      [55, 24],
-      [66, 12],
-      [45, 37],
-    ]
+  if (kind === "rain" || kind === "snow" || kind === "steam") {
+    const positions =
+      kind === "steam"
+        ? [
+            [48, 62],
+            [56, 61],
+            [46, 65],
+          ]
+        : [
+            [34, 17],
+            [55, 24],
+            [66, 12],
+            [45, 37],
+          ]
     positions.slice(0, minimal ? 1 : positions.length).forEach(([left, top], offset) => {
       const drop = document.createElement("i")
       drop.className = "chai-motion-drop"
