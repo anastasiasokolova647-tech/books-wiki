@@ -272,7 +272,6 @@ a {
     }
 
     & .page-header {
-      grid-area: grid-header;
       margin: $topSpacing 0 0 0;
       @media all and ($mobile) {
         margin-top: 0;
@@ -280,7 +279,7 @@ a {
       }
     }
 
-    & .center > article {
+    & > .center {
       grid-area: grid-center;
     }
 
@@ -288,22 +287,11 @@ a {
       grid-area: grid-footer;
     }
 
-    & .center,
-    & footer {
-      max-width: 100%;
-      min-width: 100%;
-      margin-left: auto;
-      margin-right: auto;
-      @media all and ($tablet) {
-        margin-right: 0;
-      }
-      @media all and ($mobile) {
-        margin-right: 0;
-        margin-left: 0;
-      }
-    }
-    & footer {
-      margin-left: 0;
+    & > .center,
+    & > footer {
+      box-sizing: border-box;
+      min-width: 0;
+      margin-inline: 0;
     }
   }
 }
@@ -312,42 +300,13 @@ a {
 // Page Frame Overrides
 // ============================================================================
 
-// Full-width frame: no sidebars, center content spans full width
-.page[data-frame="full-width"] > #quartz-body {
-  grid-template-columns: auto;
-  grid-template-rows: auto auto auto;
-  grid-template-areas:
-    "grid-header"
-    "grid-center"
-    "grid-footer";
-
-  @media all and ($tablet) {
-    grid-template-columns: auto;
-  }
-
-  & .center.full-width {
-    max-width: 100%;
-    min-width: 100%;
-  }
-}
-
-// Minimal frame: no sidebars, no header/footer chrome, body content only + footer
-.page[data-frame="minimal"] > #quartz-body {
-  grid-template-columns: auto;
+// Frames without sidebars share a single reading column.
+.page:is([data-frame="full-width"], [data-frame="minimal"]) > #quartz-body {
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto;
   grid-template-areas:
     "grid-center"
     "grid-footer";
-
-  @media all and ($tablet) {
-    grid-template-columns: auto;
-  }
-
-  & .center.minimal {
-    max-width: 100%;
-    min-width: 100%;
-    margin: 0;
-  }
 }
 
 .footnotes {

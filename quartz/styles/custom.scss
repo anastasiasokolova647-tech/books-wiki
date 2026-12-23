@@ -338,14 +338,6 @@ body[data-slug="index"] .article-title {
 
 /* Keep grid tracks and their contents within the available viewport. */
 @media (max-width: 1199px) {
-  .page > #quartz-body > .center,
-  .page > #quartz-body > footer,
-  .page > #quartz-body > .sidebar {
-    box-sizing: border-box;
-    min-width: 0;
-    max-width: 100%;
-  }
-
   .page > #quartz-body .sidebar.right {
     flex-direction: column;
     align-items: stretch;
@@ -362,17 +354,7 @@ body[data-slug="index"] .article-title {
   }
 }
 
-@media (min-width: 801px) and (max-width: 1199px) {
-  .page > #quartz-body {
-    grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
-  }
-}
-
 @media (max-width: 800px) {
-  .page > #quartz-body {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .page > #quartz-body .sidebar.left {
     flex-wrap: wrap;
   }
