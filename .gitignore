@@ -18,3 +18,5 @@ content/**/*.zip
 content/*.zip
 
 .bible-analysis/
+
+.trash/

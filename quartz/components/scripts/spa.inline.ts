@@ -108,16 +108,27 @@ async function _navigate(url: URL, isBack: boolean = false) {
   html.body.appendChild(announcer)
 
   document.querySelector(".navigation-progress")?.remove()
-  // Keep the live media iframe at the same child index so micromorph never replaces it.
-  const playerShell = document.getElementById("tea-presence-shell")
-  if (playerShell?.parentNode === document.body) {
-    const index = Array.from(document.body.childNodes).indexOf(playerShell)
-    while (html.body.childNodes.length < index) {
-      html.body.appendChild(html.createComment("media persistence"))
-    }
-    html.body.insertBefore(playerShell.cloneNode(true), html.body.childNodes.item(index))
+  const currentRoot = document.getElementById("quartz-root")
+  const nextRoot = html.getElementById("quartz-root")
+  if (!currentRoot || !nextRoot) {
+    window.location.assign(url)
+    return
   }
-  micromorph(document.body, html.body)
+
+  await micromorph(currentRoot, nextRoot)
+
+  for (const attr of ["data-slug", "data-basepath"]) {
+    const value = html.body.getAttribute(attr)
+    if (value !== null) document.body.setAttribute(attr, value)
+    else document.body.removeAttribute(attr)
+  }
+
+  document.body.querySelectorAll(":scope > style").forEach(el => el.remove())
+  html.body.querySelectorAll(":scope > style").forEach(el => {
+    document.body.prepend(el.cloneNode(true))
+  })
+
+  if (!announcer.isConnected) document.body.appendChild(announcer)
 
   // scroll into place and add history
   if (!isBack) {
