@@ -1,5 +1,5 @@
 import { readFile, appendFile } from "node:fs/promises"
-import { normalize } from "node:path"
+import { posix } from "node:path"
 import { parse } from "yaml"
 import { epigraphBlock, references } from "./build-bible-index.mjs"
 
@@ -17,7 +17,7 @@ for (let batch = 1; batch <= 7; batch++) {
       .join("\n")
     if (!references(block).length) throw Error("Missing reviewed references")
     for (const path of entry.paths) {
-      if (!normalize(path).startsWith("content/") || !path.endsWith(".md"))
+      if (!posix.normalize(path).startsWith("content/") || !path.endsWith(".md"))
         throw Error("Invalid reviewed content path")
       const md = await readFile(path, "utf8")
       const front = md.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)
