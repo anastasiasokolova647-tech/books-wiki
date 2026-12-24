@@ -20,3 +20,5 @@ content/*.zip
 .bible-analysis/
 
 .trash/
+
+/scripts/lantern-synced.json

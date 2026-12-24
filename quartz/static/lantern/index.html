@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="uk">
   <head>
     <meta charset="utf-8" />
@@ -13,16 +13,24 @@
     <div class="shell">
       <header class="top">
         <a class="home" href="../../">← Чай опівночі</a>
-        <button type="button" class="quiet" id="collection" aria-pressed="false">♡ Збережені <span id="saved-count"></span></button>
+        <button type="button" class="quiet" id="collection" aria-pressed="false">
+          ♡ Збережені <span id="saved-count"></span>
+        </button>
       </header>
       <main>
         <div class="intro">
-          <div class="lantern" aria-hidden="true"><div class="handle"></div><div class="roof"></div><div class="glass"><div class="flame"></div></div><div class="base"></div></div>
+          <div class="lantern" aria-hidden="true">
+            <div class="handle"></div>
+            <div class="roof"></div>
+            <div class="glass"><div class="flame"></div></div>
+            <div class="base"></div>
+          </div>
           <h1>Фраза, що триматиме</h1>
         </div>
         <section class="room" aria-label="Знайти слова підтримки">
           <div class="selection" id="selection" hidden>
-            <span id="selection-label"></span><button type="button" id="reset" class="quiet small">Скинути</button>
+            <span id="selection-label"></span
+            ><button type="button" id="reset" class="quiet small">Скинути</button>
           </div>
           <article class="phrase-card" aria-label="Фраза для тебе">
             <div class="quote-decoration" aria-hidden="true">“</div>
@@ -32,28 +40,52 @@
               <a id="source-link" href="../../phrases">До твору</a>
             </div>
             <div class="actions" id="actions" hidden>
-              <button type="button" id="save" class="quiet" aria-pressed="false">♡ Забрати з собою</button>
+              <button type="button" id="save" class="quiet" aria-pressed="false">
+                ♡ Забрати з собою
+              </button>
               <button type="button" id="share" class="quiet">Поділитися теплом</button>
-              <button type="button" id="copy-work-link" class="quiet" hidden>Скопіювати посилання</button>
+              <button type="button" id="copy-work-link" class="quiet" hidden>
+                Скопіювати посилання
+              </button>
             </div>
           </article>
           <div class="next-actions">
-            <button type="button" id="next" class="primary" disabled>Ще трохи світла <span aria-hidden="true">→</span></button>
+            <button type="button" id="next" class="primary" disabled>
+              Ще трохи світла <span aria-hidden="true">→</span>
+            </button>
             <button type="button" id="random" class="quiet" disabled>Просто зігрій мене</button>
           </div>
           <p id="status" role="status"></p>
           <div id="saved-list" hidden></div>
           <p class="state-prompt">Що сьогодні на твоєму серці?</p>
+          <div id="category-tabs" class="category-tabs">
+            <button type="button" class="quiet" id="tab-folders" aria-pressed="true">
+              За категорією</button
+            ><button type="button" class="quiet" id="tab-feelings" aria-pressed="false">
+              За почуттям
+            </button>
+          </div>
           <div id="categories" class="categories"></div>
           <form role="search" class="search" id="search-form">
             <label for="search-input" class="sr-only">Пошук фраз своїми словами</label>
-            <input id="search-input" type="search" placeholder="Або скажи своїми словами…" autocomplete="off" />
+            <input
+              id="search-input"
+              type="search"
+              placeholder="Або скажи своїми словами…"
+              autocomplete="off"
+            />
             <button type="submit" class="quiet">Знайти</button>
           </form>
         </section>
       </main>
-      <footer><a href="../../phrases-catalog">Усі фрази та пов’язані твори</a><span>Анастасія Соколова · Чай опівночі</span></footer>
+      <footer>
+        <a href="../../phrases-catalog">Усі фрази та пов’язані твори</a
+        ><span>Анастасія Соколова · Чай опівночі</span>
+      </footer>
     </div>
-    <noscript>Для ліхтарика потрібен JavaScript. <a href="../../phrases-catalog">Відкрити каталог фраз</a>.</noscript>
+    <noscript
+      >Для ліхтарика потрібен JavaScript.
+      <a href="../../phrases-catalog">Відкрити каталог фраз</a>.</noscript
+    >
   </body>
 </html>

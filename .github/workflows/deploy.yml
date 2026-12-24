@@ -1,4 +1,4 @@
-name: Deploy Quartz site to GitHub Pages
+﻿name: Deploy Quartz site to GitHub Pages
 
 on:
   push:
@@ -78,6 +78,9 @@ jobs:
           path: .bible-analysis/review.json
           retention-days: 14
 
+      - name: Synchronize lantern cards
+        run: node scripts/sync-lantern.mjs
+
       - name: Build Quartz
         env:
           TEA_FEEDBACK_BASE: ${{ vars.TEA_FEEDBACK_BASE || 'https://v5.quartz-b07.pages.dev' }}
@@ -116,3 +119,4 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+

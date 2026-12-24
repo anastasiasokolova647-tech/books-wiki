@@ -1,4 +1,4 @@
-name: Deploy v5 Preview
+﻿name: Deploy v5 Preview
 
 on:
   push:
@@ -81,6 +81,9 @@ jobs:
           path: .bible-analysis/review.json
           retention-days: 14
 
+      - name: Synchronize lantern cards
+        run: node scripts/sync-lantern.mjs
+
       - name: Build Quartz
         run: npx quartz build -d content -v
 
@@ -113,3 +116,4 @@ jobs:
           deploymentName: v5 Branch Preview
           branch: v5
           directory: public
+

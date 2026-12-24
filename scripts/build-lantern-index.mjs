@@ -1,11 +1,15 @@
-import { readFile, writeFile, mkdir, access } from "node:fs/promises"
+﻿import { readFile, writeFile, mkdir, access } from "node:fs/promises"
 import { join } from "node:path"
 import { slugifyFilePath } from "@quartz-community/utils"
 
-const data = JSON.parse(await readFile("scripts/lantern-keys.json", "utf8"))
+const data = JSON.parse(await readFile("scripts/lantern-synced.json", "utf8"))
 const knownGroups = new Set(data.groups.map((group) => group.id))
 const knownIds = new Set()
-const isFile = async (path) => access(path).then(() => true, () => false)
+const isFile = async (path) =>
+  access(path).then(
+    () => true,
+    () => false,
+  )
 let local = 0
 let video = 0
 let fallback = 0
@@ -18,8 +22,12 @@ const linkTo = async (path) => {
   return null
 }
 for (const record of data.records) {
-  if (knownIds.has(record.id) || !record.text.trim() || !record.groups.length ||
-      record.groups.some((group) => !knownGroups.has(group))) {
+  if (
+    knownIds.has(record.id) ||
+    !record.text.trim() ||
+    !record.groups.length ||
+    record.groups.some((group) => !knownGroups.has(group))
+  ) {
     throw new Error("Invalid lantern: " + record.id)
   }
   knownIds.add(record.id)
@@ -28,7 +36,9 @@ for (const record of data.records) {
     if (href) {
       source.href = href
       local++
-    } else if (/^https:\/\/(?:www\.youtube\.com\/watch\?v=|youtu\.be\/)[\w-]+$/.test(source.video)) {
+    } else if (
+      /^https:\/\/(?:www\.youtube\.com\/watch\?v=|youtu\.be\/)[\w-]+$/.test(source.video)
+    ) {
       source.href = source.video
       video++
     }
@@ -55,4 +65,6 @@ data.records = published
 if (!published.length) throw new Error("No published lanterns")
 await mkdir("public/static/lantern", { recursive: true })
 await writeFile("public/static/lantern/data.json", JSON.stringify(data))
-console.log(`Lanterns: ${data.records.length}; published work links: ${local}; video fallbacks: ${video}; card fallbacks: ${fallback}`)
+console.log(
+  `Lanterns: ${data.records.length}; published work links: ${local}; video fallbacks: ${video}; card fallbacks: ${fallback}`,
+)
