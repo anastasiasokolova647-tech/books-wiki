@@ -437,3 +437,37 @@ body[data-slug="phrases-catalog"] .center a {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+
+/* Explicit responsive reading grid: avoid collapsed implicit tracks. */
+.page[data-frame="default"] > #quartz-body {
+  width: 100%;
+  box-sizing: border-box;
+  grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+  grid-template-areas: "grid-sidebar-left grid-center" "grid-sidebar-left grid-sidebar-right" "grid-sidebar-left grid-footer";
+  grid-template-rows: auto auto auto;
+}
+.page[data-frame="default"] > #quartz-body > .center {
+  grid-area: grid-center;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.page[data-frame="default"] > #quartz-body > .sidebar.right:empty {
+  display: none;
+}
+@media (min-width: 1200px) {
+  .page[data-frame="default"] > #quartz-body:has(> .sidebar.right:not(:empty)) {
+    grid-template-columns: minmax(0, 280px) minmax(0, 1fr) minmax(0, 260px);
+    grid-template-areas: "grid-sidebar-left grid-center grid-sidebar-right" "grid-sidebar-left grid-footer grid-sidebar-right";
+    grid-template-rows: auto auto;
+  }
+}
+@media (max-width: 800px) {
+  .page[data-frame="default"] > #quartz-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "grid-sidebar-left" "grid-center" "grid-sidebar-right" "grid-footer";
+    grid-template-rows: auto auto auto auto;
+  }
+}
