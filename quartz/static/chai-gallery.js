@@ -105,7 +105,74 @@
   if (!["living", "minimal", "off"].includes(motionMode)) motionMode = "minimal"
   let motionModule
   let motionRevision = 0
+  const videoFiles = {
+    "chai-opivnochi-bg-2.png": "night.mp4",
+    "chai-opivnochi-light.png": "light.mp4",
+  }
+
+  let activeMotionFile
+  let ambientVideo
+
+  function syncAmbientVideo() {
+    const file = videoFiles[activeMotionFile]
+    const enabled =
+      file &&
+      motionMode !== "off" &&
+      !reducedMotion.matches &&
+      !document.hidden &&
+      document.documentElement.getAttribute("data-tea-presence") === "on"
+
+    if (!enabled) {
+      if (ambientVideo) {
+        ambientVideo.pause()
+        ambientVideo.remove()
+        ambientVideo = null
+      }
+      return
+    }
+
+    if (!ambientVideo) {
+      ambientVideo = document.createElement("video")
+      ambientVideo.id = "chai-motion-layer"
+      ambientVideo.muted = true
+      ambientVideo.defaultMuted = true
+      ambientVideo.loop = true
+      ambientVideo.playsInline = true
+      ambientVideo.setAttribute("aria-hidden", "true")
+      ambientVideo.style.cssText =
+        "position:fixed;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:0;"
+      document.body.prepend(ambientVideo)
+    }
+
+    const url = ROOT + "animated-backgrounds/" + file
+    if (ambientVideo.getAttribute("src") !== url) {
+      ambientVideo.src = url
+    }
+    ambientVideo.playbackRate = motionMode === "minimal" ? 0.65 : 1
+    ambientVideo.play().catch(() => {})
+  }
+
+  new MutationObserver(syncAmbientVideo).observe(
+    document.documentElement,
+    { attributes: true, attributeFilter: ["data-tea-presence"] }
+  )
+  document.addEventListener("visibilitychange", syncAmbientVideo)
+
   function applyMotion(file) {
+    activeMotionFile = file
+    if (videoFiles[file]) {
+      ++motionRevision
+      if (motionModule) {
+        motionModule.then(({ update }) => {
+          update(file, ROOT + file, "off")
+          syncAmbientVideo()
+        })
+      } else {
+        syncAmbientVideo()
+      }
+      return
+    }
+    syncAmbientVideo()
     const revision = ++motionRevision
     const mode = reducedMotion.matches ? "off" : motionMode
     if (!motionModule && mode === "off") return

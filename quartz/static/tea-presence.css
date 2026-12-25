@@ -41,7 +41,7 @@
   overflow: hidden !important;
 }
 
-:root[data-tea-presence="on"] body > :not(#tea-presence-shell) {
+:root[data-tea-presence="on"] body > :not(#tea-presence-shell):not(#chai-motion-layer) {
   display: none !important;
 }
 
@@ -185,3 +185,21 @@
     max-height: calc(100dvh - 332px);
   }
 }
+
+/* Reveal the video while preserving the presence controls. */
+:root[data-tea-presence="on"]:has(video#chai-motion-layer) #tea-presence-scene {
+  background-image: none !important;
+  background-color: transparent !important;
+}
+
+
+/* Animated night background */
+:root[data-tea-presence="on"]:has(video#chai-motion-layer[src$="/night.mp4"]) #tea-presence-scene {
+  background-image: url("./animated-backgrounds/night.gif") !important;
+  background-color: #172330 !important;
+}
+
+video#chai-motion-layer[src$="/night.mp4"] {
+  visibility: hidden !important;
+}
+
