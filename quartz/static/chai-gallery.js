@@ -117,6 +117,7 @@
   }
   const videoFiles = {
     "chai-opivnochi-light.png": "light.mp4",
+    "chai-gallery/cry/coastal-hideaway.webp": "coastal-real-surf.mp4",
   }
 
   let activeMotionFile
@@ -196,7 +197,6 @@
   function applyMotion(file) {
     activeMotionFile = file
     if (
-      file === "chai-gallery/cry/coastal-hideaway.webp" ||
       file === nightScene ||
       file === rainScene ||
       roomLayers[file] ||
