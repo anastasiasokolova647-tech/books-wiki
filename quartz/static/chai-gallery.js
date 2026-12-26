@@ -105,8 +105,8 @@
   if (!["living", "minimal", "off"].includes(motionMode)) motionMode = "minimal"
   let motionModule
   let motionRevision = 0
+  const nightScene = "chai-opivnochi-bg-2.png"
   const videoFiles = {
-    "chai-opivnochi-bg-2.png": "night.mp4",
     "chai-opivnochi-light.png": "light.mp4",
   }
 
@@ -116,13 +116,17 @@
   function syncAmbientVideo() {
     const file = videoFiles[activeMotionFile]
     const enabled =
-      file &&
       motionMode !== "off" &&
       !reducedMotion.matches &&
       !document.hidden &&
       document.documentElement.getAttribute("data-tea-presence") === "on"
 
-    if (!enabled) {
+    document.documentElement.toggleAttribute(
+      "data-chai-night-loop",
+      enabled && activeMotionFile === nightScene,
+    )
+
+    if (!enabled || !file) {
       if (ambientVideo) {
         ambientVideo.pause()
         ambientVideo.remove()
@@ -152,15 +156,15 @@
     ambientVideo.play().catch(() => {})
   }
 
-  new MutationObserver(syncAmbientVideo).observe(
-    document.documentElement,
-    { attributes: true, attributeFilter: ["data-tea-presence"] }
-  )
+  new MutationObserver(syncAmbientVideo).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-tea-presence"],
+  })
   document.addEventListener("visibilitychange", syncAmbientVideo)
 
   function applyMotion(file) {
     activeMotionFile = file
-    if (videoFiles[file]) {
+    if (file === nightScene || videoFiles[file]) {
       ++motionRevision
       if (motionModule) {
         motionModule.then(({ update }) => {

@@ -192,14 +192,7 @@
   background-color: transparent !important;
 }
 
-
-/* Animated night background */
-:root[data-tea-presence="on"]:has(video#chai-motion-layer[src$="/night.mp4"]) #tea-presence-scene {
-  background-image: url("./animated-backgrounds/night.gif") !important;
-  background-color: #172330 !important;
+/* Keep the still image underneath while the night loop loads. */
+:root[data-tea-presence="on"][data-chai-night-loop] #tea-presence-scene {
+  background-image: url("./animated-backgrounds/night-loop.webp"), var(--chai-gallery-image);
 }
-
-video#chai-motion-layer[src$="/night.mp4"] {
-  visibility: hidden !important;
-}
-
