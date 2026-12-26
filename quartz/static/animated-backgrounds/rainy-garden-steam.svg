@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <defs>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="1.05"/>
+    </filter>
+    <linearGradient id="vapor" x2="0" y2="1">
+      <stop stop-color="#e4dcd0" stop-opacity="0"/>
+      <stop offset=".55" stop-color="#e4dcd0" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#e4dcd0" stop-opacity=".28"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .wisp { animation: rise 4.8s linear infinite; }
+    .second { animation-duration: 5.4s; animation-delay: -2.6s; }
+    .third { animation-duration: 6.1s; animation-delay: -4s; }
+    @keyframes rise {
+      0% { opacity: 0; transform: translate(0, 9px); }
+      29% { opacity: .7; }
+      65% { opacity: .42; }
+      100% { opacity: 0; transform: translate(4px, -19px); }
+    }
+  </style>
+  <g fill="none" stroke="url(#vapor)" stroke-linecap="round" filter="url(#soft)">
+    <path class="wisp" stroke-width="2.7" d="M130 278 C121 270 140 266 132 256 S123 248 130 239"/>
+    <path class="wisp second" stroke-width="1.9" d="M136 279 C144 271 128 266 138 257 S145 248 137 242"/>
+    <path class="wisp third" stroke-width="1.5" d="M126 277 C134 268 119 262 127 252 S136 244 129 236"/>
+  </g>
+</svg>
