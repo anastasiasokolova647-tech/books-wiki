@@ -1,14 +1,19 @@
 /*
  * Hand-placed masks in source-image coordinates: [effect, center X/Y, width/height].
- * Fractions are measured before cover cropping. Minimal mode uses the first
- * visible region. Window masks stay inside the glass or the view through it.
+ * Fractions are independent of aspect-ratio cropping. The first region is kept
+ * in Minimal mode. Window masks stay inside the glass or the view through it.
  */
 export default {
+  "chai-opivnochi-bg-2.png": [
+    ["reflection", 0.657, 0.653, 0.125, 0.21],
+    ["water", 0.501, 0.723, 0.33, 0.2],
+    ["cloud", 0.535, 0.318, 0.3, 0.11],
+    ["flame", 0.943, 0.884, 0.048, 0.052],
+  ],
   "chai-opivnochi-light.png": [
     ["leaves", 0.824, 0.37, 0.125, 0.13],
     ["leaves", 0.925, 0.66, 0.12, 0.17],
-    ["leaves", 0.535, 0.455, 0.13, 0.23],
-    ["leaves", 0.517, 0.73, 0.14, 0.19],
+    ["leaves", 0.53, 0.31, 0.16, 0.31],
   ],
   "chai-gallery/chai-01.png": [
     ["cloud", 0.5, 0.47, 0.55, 0.28],
@@ -23,7 +28,6 @@ export default {
   ],
   "chai-gallery/chai-03.png": [
     ["water", 0.685, 0.626, 0.084, 0.056],
-    ["leaves", 0.49, 0.82, 0.27, 0.19],
     ["leaves", 0.657, 0.841, 0.32, 0.2],
     ["leaves", 0.394, 0.124, 0.25, 0.17],
     ["cloud", 0.828, 0.331, 0.22, 0.1],
@@ -31,7 +35,7 @@ export default {
   "chai-gallery/chai-04.png": [
     ["water", 0.719, 0.643, 0.11, 0.13],
     ["leaves", 0.904, 0.89, 0.17, 0.15],
-    ["cloud", 0.545, 0.187, 0.24, 0.2],
+    ["cloud", 0.611, 0.187, 0.35, 0.22],
     ["flame", 0.201, 0.66, 0.056, 0.073],
   ],
   "chai-gallery/chai-05.png": [
@@ -50,13 +54,12 @@ export default {
   "chai-gallery/chai-07.png": [
     ["water", 0.733, 0.615, 0.15, 0.12],
     ["leaves", 0.127, 0.869, 0.19, 0.16],
-    ["cloud", 0.562, 0.155, 0.21, 0.15],
+    ["cloud", 0.632, 0.168, 0.31, 0.15],
     ["leaves", 0.904, 0.09, 0.14, 0.11],
     ["leaves", 0.501, 0.864, 0.18, 0.13],
   ],
   "chai-gallery/chai-08.png": [
-    ["stream", 0.671, 0.89, 0.19, 0.18],
-    ["stream", 0.618, 0.964, 0.125, 0.062],
+    ["stream", 0.672, 0.869, 0.17, 0.2],
     ["flame", 0.264, 0.511, 0.049, 0.064],
     ["stream", 0.682, 0.689, 0.09, 0.11],
     ["leaves", 0.904, 0.754, 0.14, 0.16],
@@ -75,7 +78,6 @@ export default {
   ],
   "chai-gallery/chai-11.png": [
     ["stream", 0.648, 0.819, 0.152, 0.2],
-    ["stream", 0.6, 0.955, 0.15, 0.073],
     ["leaves", 0.172, 0.791, 0.22, 0.14],
     ["stream", 0.661, 0.645, 0.087, 0.13],
     ["leaves", 0.461, 0.1, 0.2, 0.13],
@@ -100,7 +102,6 @@ export default {
   ],
   "chai-gallery/chai-15.png": [
     ["stream", 0.651, 0.849, 0.152, 0.21],
-    ["stream", 0.596, 0.959, 0.126, 0.074],
     ["flame", 0.238, 0.524, 0.053, 0.075],
     ["stream", 0.654, 0.661, 0.082, 0.1],
     ["leaves", 0.875, 0.841, 0.16, 0.13],
@@ -109,8 +110,7 @@ export default {
   "chai-gallery/cry/coastal-hideaway.webp": [
     ["water", 0.688, 0.489, 0.36, 0.052],
     ["flame", 0.382, 0.653, 0.051, 0.1],
-    ["cloud", 0.595, 0.345, 0.28, 0.13],
-    ["water", 0.522, 0.476, 0.2, 0.04],
+    ["cloud", 0.596, 0.326, 0.33, 0.16],
   ],
   "chai-gallery/cry/night-haven.webp": [
     ["water", 0.829, 0.507, 0.18, 0.074],
@@ -124,11 +124,10 @@ export default {
     ["leaves", 0.451, 0.381, 0.105, 0.17],
   ],
   "chai-gallery/cry/under-blanket.webp": [
-    ["water", 0.614, 0.486, 0.105, 0.033],
+    ["water", 0.705, 0.458, 0.124, 0.061],
     ["water", 0.852, 0.451, 0.11, 0.065],
     ["cloud", 0.864, 0.252, 0.089, 0.071],
-    ["leaves", 0.606, 0.115, 0.055, 0.09],
-    ["cloud", 0.648, 0.349, 0.07, 0.078],
+    ["leaves", 0.561, 0.13, 0.06, 0.148],
   ],
   "chai-gallery/rest/lake-evening.webp": [
     ["water", 0.545, 0.532, 0.19, 0.132],
@@ -137,8 +136,7 @@ export default {
   ],
   "chai-gallery/rest/soft-afternoon.webp": [
     ["cloud", 0.68, 0.257, 0.105, 0.12],
-    ["leaves", 0.535, 0.46, 0.083, 0.068],
-    ["rain", 0.789, 0.306, 0.104, 0.212],
+    ["leaves", 0.543, 0.474, 0.095, 0.08],
     ["flame", 0.144, 0.56, 0.046, 0.075],
   ],
   "chai-gallery/rest/spring-rain.webp": [
@@ -151,6 +149,6 @@ export default {
     ["steam", 0.474, 0.732, 0.053, 0.139],
     ["snow", 0.674, 0.329, 0.13, 0.31],
     ["flame", 0.69, 0.818, 0.056, 0.052],
-    ["snow", 0.501, 0.382, 0.09, 0.255],
+    ["snow", 0.491, 0.353, 0.095, 0.28],
   ],
 }

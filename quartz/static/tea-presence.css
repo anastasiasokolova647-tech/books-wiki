@@ -41,7 +41,7 @@
   overflow: hidden !important;
 }
 
-:root[data-tea-presence="on"] body > :not(#tea-presence-shell) {
+:root[data-tea-presence="on"] body > :not(#tea-presence-shell):not(#chai-motion-layer) {
   display: none !important;
 }
 
@@ -184,6 +184,12 @@
     bottom: 320px;
     max-height: calc(100dvh - 332px);
   }
+}
+
+/* Reveal the video while preserving the presence controls. */
+:root[data-tea-presence="on"]:has(video#chai-motion-layer) #tea-presence-scene {
+  background-image: none !important;
+  background-color: transparent !important;
 }
 
 /* Keep the still image underneath while the night loop loads. */

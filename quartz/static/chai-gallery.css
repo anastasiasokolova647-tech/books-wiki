@@ -95,7 +95,7 @@
   position: fixed;
   inset: 0;
   overflow: hidden;
-  z-index: 2147483646;
+  z-index: -1;
   pointer-events: none;
 }
 .chai-motion-mask {
@@ -156,10 +156,10 @@
 }
 .chai-motion-drop {
   position: absolute;
-  width: 1.5px;
-  height: 24px;
+  width: 1px;
+  height: 21px;
   border-radius: 50%;
-  background: linear-gradient(transparent, #d9e7edb0);
+  background: linear-gradient(transparent, #d9e7ed8a);
   animation: chai-rain linear infinite;
 }
 .chai-motion-mask[data-effect="snow"] .chai-motion-drop {

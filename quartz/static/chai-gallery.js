@@ -103,44 +103,90 @@
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)")
   let motionMode = read(motionKey, "living")
   if (!["living", "minimal", "off"].includes(motionMode)) motionMode = "minimal"
-  const nightScene = "chai-opivnochi-bg-2.png"
   let motionModule
-  let renderer
   let motionRevision = 0
-  let activeMotionFile
+  const nightScene = "chai-opivnochi-bg-2.png"
+  const videoFiles = {
+    "chai-opivnochi-light.png": "light.mp4",
+  }
 
-  function syncMotion() {
-    const root = document.documentElement
+  let activeMotionFile
+  let ambientVideo
+
+  function syncAmbientVideo() {
+    const file = videoFiles[activeMotionFile]
     const enabled =
-      activeMotionFile &&
       motionMode !== "off" &&
       !reducedMotion.matches &&
       !document.hidden &&
-      root.getAttribute("data-tea-presence") === "on"
-    const useNightLoop = enabled && activeMotionFile === nightScene
-    root.toggleAttribute("data-chai-night-loop", Boolean(useNightLoop))
-    const revision = ++motionRevision
-    if (!enabled || useNightLoop) {
-      renderer?.stop()
+      document.documentElement.getAttribute("data-tea-presence") === "on"
+
+    document.documentElement.toggleAttribute(
+      "data-chai-night-loop",
+      enabled && activeMotionFile === nightScene,
+    )
+
+    if (!enabled || !file) {
+      if (ambientVideo) {
+        ambientVideo.pause()
+        ambientVideo.remove()
+        ambientVideo = null
+      }
       return
     }
 
-    motionModule ??= import("./chai-motion.js?v=6").catch(() => {
-      motionModule = undefined
-    })
-    motionModule.then((module) => {
-      if (!module || revision !== motionRevision) return
-      renderer = module
-      renderer.update(activeMotionFile, ROOT + activeMotionFile, motionMode)
-    })
+    if (!ambientVideo) {
+      ambientVideo = document.createElement("video")
+      ambientVideo.id = "chai-motion-layer"
+      ambientVideo.muted = true
+      ambientVideo.defaultMuted = true
+      ambientVideo.loop = true
+      ambientVideo.playsInline = true
+      ambientVideo.setAttribute("aria-hidden", "true")
+      ambientVideo.style.cssText =
+        "position:fixed;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:0;"
+      document.body.prepend(ambientVideo)
+    }
+
+    const url = ROOT + "animated-backgrounds/" + file
+    if (ambientVideo.getAttribute("src") !== url) {
+      ambientVideo.src = url
+    }
+    ambientVideo.playbackRate = motionMode === "minimal" ? 0.65 : 1
+    ambientVideo.play().catch(() => {})
   }
 
-  new MutationObserver(syncMotion).observe(document.documentElement, {
+  new MutationObserver(syncAmbientVideo).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ["data-tea-presence"],
   })
-  document.addEventListener("visibilitychange", syncMotion)
+  document.addEventListener("visibilitychange", syncAmbientVideo)
 
+  function applyMotion(file) {
+    activeMotionFile = file
+    if (file === nightScene || videoFiles[file]) {
+      ++motionRevision
+      if (motionModule) {
+        motionModule.then(({ update }) => {
+          update(file, ROOT + file, "off")
+          syncAmbientVideo()
+        })
+      } else {
+        syncAmbientVideo()
+      }
+      return
+    }
+    syncAmbientVideo()
+    const revision = ++motionRevision
+    const mode = reducedMotion.matches ? "off" : motionMode
+    if (!motionModule && mode === "off") return
+    motionModule ??= import("./chai-motion.js?v=5")
+    motionModule
+      .then(({ update }) => {
+        if (revision === motionRevision) update(file, ROOT + file, mode)
+      })
+      .catch(() => {})
+  }
   const hourMode = () => {
     const h = new Date().getHours()
     return h >= 7 && h < 19 ? "day" : "night"
@@ -160,8 +206,7 @@
       "important",
     )
     document.documentElement.setAttribute("data-chai-gallery", "active")
-    activeMotionFile = file
-    syncMotion()
+    applyMotion(file)
     const motionNote = document.querySelector("#chai-motion-system-note")
     if (motionNote) motionNote.hidden = !reducedMotion.matches || motionMode === "off"
     const label = document.querySelector("#chai-gallery-current")
