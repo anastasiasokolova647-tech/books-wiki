@@ -199,5 +199,5 @@
 
 :root[data-tea-presence="on"][data-chai-rain-loop] #tea-presence-scene {
   background-image:
-    url("./animated-backgrounds/rainy-garden-motion.webp"), var(--chai-gallery-image);
+    url("./animated-backgrounds/rainy-garden-glass.webp"), var(--chai-gallery-image);
 }
