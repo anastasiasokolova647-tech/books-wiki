@@ -1,4 +1,4 @@
-import scenes from "./chai-motion-scenes.js?v=4"
+import scenes from "./chai-motion-scenes.js?v=5"
 
 const effects = {
   cloud: { x: 13, y: 1.4, seconds: 23, opacity: 0.79 },
@@ -12,7 +12,6 @@ const effects = {
   snow: { x: 0, y: 0, seconds: 10, opacity: 0.75 },
 }
 
-const root = document.documentElement
 const mobile = matchMedia("(max-width: 800px)")
 const reduced = matchMedia("(prefers-reduced-motion: reduce)")
 const supportsMasks = CSS.supports("mask-image", "radial-gradient(black, transparent)")
@@ -26,7 +25,10 @@ let generation = 0
 let patches = []
 let pendingLayout = 0
 
-function reset() {
+export function stop() {
+  request = undefined
+  if (pendingLayout) cancelAnimationFrame(pendingLayout)
+  pendingLayout = 0
   generation++
   source = undefined
   patches = []
@@ -37,40 +39,25 @@ function reset() {
 function layout() {
   pendingLayout = 0
   if (!source || document.hidden) return
-  const isMobile = mobile.matches
-  const body = document.body.getBoundingClientRect()
-  const viewportWidth = root.clientWidth
-  const viewportHeight = window.innerHeight
-  const box = isMobile ? body : { left: 0, top: 0, width: viewportWidth, height: viewportHeight }
+  const scene = layer.previousElementSibling
+  if (scene?.id !== "tea-presence-scene" || scene.hidden) return
+  const box = scene.getBoundingClientRect()
   const scale = Math.max(box.width / source.width, box.height / source.height)
   const width = source.width * scale
   const height = source.height * scale
-  const left = box.left + (box.width - width) / 2
-  const top = box.top + (box.height - height) / 2
-  const gradient =
-    root.getAttribute("saved-theme") === "light"
-      ? "linear-gradient(rgba(255,250,245,.20),rgba(255,250,245,.36))"
-      : "linear-gradient(rgba(6,10,18,.24),rgba(6,10,18,.44))"
+  const left = (box.width - width) / 2
+  const top = (box.height - height) / 2
 
-  let remaining = request.mode === "minimal" ? 1 : isMobile ? 2 : 4
+  let remaining = request.mode === "minimal" ? 1 : mobile.matches ? 3 : 4
   for (const { mask, texture, region } of patches) {
     const [, x, y, w, h] = region
     const patchWidth = w * width
     const patchHeight = h * height
     const patchX = left + x * width - patchWidth / 2
     const patchY = top + y * height - patchHeight / 2
-    const visible =
-      patchX < viewportWidth &&
-      patchX + patchWidth > 0 &&
-      patchY < viewportHeight &&
-      patchY + patchHeight > 0
-    // Avoid large compositing surfaces on very long mobile articles.
-    const centerVisible = left + x * width > 0 && left + x * width < viewportWidth
-    mask.hidden =
-      !visible ||
-      (isMobile && !centerVisible) ||
-      remaining === 0 ||
-      patchWidth * patchHeight > 1200000
+    const visibleWidth = Math.min(box.width, patchX + patchWidth) - Math.max(0, patchX)
+    const visibleHeight = Math.min(box.height, patchY + patchHeight) - Math.max(0, patchY)
+    mask.hidden = visibleWidth < 14 || visibleHeight < 12 || remaining === 0
     if (mask.hidden) continue
     remaining--
     Object.assign(mask.style, {
@@ -81,9 +68,9 @@ function layout() {
     })
     if (!texture) continue
     Object.assign(texture.style, {
-      backgroundImage: `${gradient}, url("${request.url}")`,
-      backgroundSize: `${box.width}px ${box.height}px, ${width}px ${height}px`,
-      backgroundPosition: `${box.left - patchX + 16}px ${box.top - patchY + 16}px, ${left - patchX + 16}px ${top - patchY + 16}px`,
+      backgroundImage: `url("${request.url}")`,
+      backgroundSize: `${width}px ${height}px`,
+      backgroundPosition: `${left - patchX + 16}px ${top - patchY + 16}px`,
     })
   }
 }
@@ -111,12 +98,17 @@ function addPatch(region, index, minimal) {
             [46, 65],
           ]
         : [
-            [34, 17],
-            [55, 24],
-            [66, 12],
-            [45, 37],
+            [32, 18],
+            [52, 23],
+            [67, 12],
+            [44, 36],
+            [22, 32],
+            [59, 44],
+            [73, 33],
+            [41, 12],
+            [48, 49],
           ]
-    positions.slice(0, minimal ? 1 : positions.length).forEach(([left, top], offset) => {
+    positions.slice(0, minimal ? 3 : positions.length).forEach(([left, top], offset) => {
       const drop = document.createElement("i")
       drop.className = "chai-motion-drop"
       drop.style.left = `${left}%`
@@ -145,47 +137,33 @@ export function update(file, url, mode) {
     queueLayout()
     return
   }
-  reset()
+  stop()
   request = { file, url, mode }
   const regions = scenes[file]
-  if (!supportsMasks || reduced.matches || mode === "off" || !regions || document.hidden) return
+  const scene = document.querySelector("#tea-presence-scene:not([hidden])")
+  if (!scene || !supportsMasks || reduced.matches || mode === "off" || !regions || document.hidden)
+    return
   const current = generation
   const photo = new Image()
   photo.onload = () => {
-    if (generation !== current || document.hidden || reduced.matches) return
+    if (
+      generation !== current ||
+      scene.hidden ||
+      !scene.isConnected ||
+      document.hidden ||
+      reduced.matches
+    )
+      return
     source = { width: photo.naturalWidth, height: photo.naturalHeight }
     const minimal = mode === "minimal"
     regions.forEach((region, index) => {
       addPatch(region, index, minimal)
     })
-    document.body.prepend(layer)
+    scene.after(layer)
     layout()
   }
   photo.src = url
 }
 
-function resume() {
-  if (!request) return
-  const { file, url, mode } = request
-  request = undefined
-  update(file, url, mode)
-}
-
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) {
-    if (pendingLayout) cancelAnimationFrame(pendingLayout)
-    pendingLayout = 0
-    reset()
-  } else resume()
-})
-reduced.addEventListener("change", resume)
-mobile.addEventListener("change", resume)
 window.addEventListener("resize", queueLayout)
-window.addEventListener(
-  "scroll",
-  () => {
-    if (mobile.matches) queueLayout()
-  },
-  { passive: true },
-)
-if ("ResizeObserver" in window) new ResizeObserver(queueLayout).observe(document.body)
+mobile.addEventListener("change", queueLayout)
