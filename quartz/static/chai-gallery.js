@@ -106,6 +106,7 @@
   let motionModule
   let motionRevision = 0
   const nightScene = "chai-opivnochi-bg-2.png"
+  const rainScene = "chai-gallery/cry/rainy-garden.webp"
   const videoFiles = {
     "chai-opivnochi-light.png": "light.mp4",
   }
@@ -124,6 +125,11 @@
     document.documentElement.toggleAttribute(
       "data-chai-night-loop",
       enabled && activeMotionFile === nightScene,
+    )
+
+    document.documentElement.toggleAttribute(
+      "data-chai-rain-loop",
+      enabled && activeMotionFile === rainScene,
     )
 
     if (!enabled || !file) {
@@ -164,7 +170,7 @@
 
   function applyMotion(file) {
     activeMotionFile = file
-    if (file === nightScene || videoFiles[file]) {
+    if (file === nightScene || file === rainScene || videoFiles[file]) {
       ++motionRevision
       if (motionModule) {
         motionModule.then(({ update }) => {
