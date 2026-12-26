@@ -202,3 +202,7 @@
     url("./animated-backgrounds/rainy-garden-steam.svg"),
     url("./animated-backgrounds/rainy-garden-weather.webp"), var(--chai-gallery-image);
 }
+
+:root[data-tea-presence="on"][data-chai-room-loop] #tea-presence-scene {
+  background-image: var(--chai-room-motion), var(--chai-gallery-image);
+}

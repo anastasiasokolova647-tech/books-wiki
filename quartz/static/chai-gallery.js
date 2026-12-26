@@ -107,6 +107,14 @@
   let motionRevision = 0
   const nightScene = "chai-opivnochi-bg-2.png"
   const rainScene = "chai-gallery/cry/rainy-garden.webp"
+  const roomLayers = {
+    "chai-gallery/cry/under-blanket.webp": "under-blanket",
+    "chai-gallery/cry/night-haven.webp": "night-haven",
+    "chai-gallery/rest/soft-afternoon.webp": "soft-afternoon",
+    "chai-gallery/rest/winter-home.webp": "winter-home",
+    "chai-gallery/rest/lake-evening.webp": "lake-evening",
+    "chai-gallery/rest/spring-rain.webp": "spring-rain",
+  }
   const videoFiles = {
     "chai-opivnochi-light.png": "light.mp4",
   }
@@ -131,6 +139,18 @@
       "data-chai-rain-loop",
       enabled && activeMotionFile === rainScene,
     )
+
+    const room = roomLayers[activeMotionFile]
+    const root = document.documentElement
+    root.toggleAttribute("data-chai-room-loop", Boolean(enabled && room))
+    if (enabled && room) {
+      root.style.setProperty(
+        "--chai-room-motion",
+        `url("${ROOT}animated-backgrounds/${room}-presence.svg")`,
+      )
+    } else {
+      root.style.removeProperty("--chai-room-motion")
+    }
 
     if (!enabled || !file) {
       if (ambientVideo) {
@@ -170,7 +190,7 @@
 
   function applyMotion(file) {
     activeMotionFile = file
-    if (file === nightScene || file === rainScene || videoFiles[file]) {
+    if (file === nightScene || file === rainScene || roomLayers[file] || videoFiles[file]) {
       ++motionRevision
       if (motionModule) {
         motionModule.then(({ update }) => {
