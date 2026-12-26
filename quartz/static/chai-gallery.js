@@ -117,6 +117,7 @@
   }
   const videoFiles = {
     "chai-opivnochi-light.png": "light.mp4",
+    "chai-gallery/cry/coastal-hideaway.webp": "coastal-hideaway-presence.mp4",
   }
 
   let activeMotionFile
@@ -146,7 +147,7 @@
       root.setAttribute("data-chai-room-loop", room)
       root.style.setProperty(
         "--chai-room-motion",
-        `url("${ROOT}animated-backgrounds/${room}-presence.svg?v=2")`,
+        `url("${ROOT}animated-backgrounds/${room}-presence.svg?v=3")`,
       )
     } else {
       root.removeAttribute("data-chai-room-loop")
@@ -170,6 +171,9 @@
       ambientVideo.loop = true
       ambientVideo.playsInline = true
       ambientVideo.setAttribute("aria-hidden", "true")
+      const video = ambientVideo
+      video.addEventListener("playing", () => video.setAttribute("data-ready", ""))
+      video.addEventListener("error", () => video.removeAttribute("data-ready"))
       ambientVideo.style.cssText =
         "position:fixed;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:0;"
       document.body.prepend(ambientVideo)
@@ -177,6 +181,7 @@
 
     const url = ROOT + "animated-backgrounds/" + file
     if (ambientVideo.getAttribute("src") !== url) {
+      ambientVideo.removeAttribute("data-ready")
       ambientVideo.src = url
     }
     ambientVideo.playbackRate = motionMode === "minimal" ? 0.65 : 1

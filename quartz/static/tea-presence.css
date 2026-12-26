@@ -187,7 +187,7 @@
 }
 
 /* Reveal the video while preserving the presence controls. */
-:root[data-tea-presence="on"]:has(video#chai-motion-layer) #tea-presence-scene {
+:root[data-tea-presence="on"]:has(video#chai-motion-layer[data-ready]) #tea-presence-scene {
   background-image: none !important;
   background-color: transparent !important;
 }
@@ -207,7 +207,23 @@
   background-image: var(--chai-room-motion), var(--chai-gallery-image);
 }
 
+:root[data-tea-presence="on"][data-chai-room-loop="under-blanket"] #tea-presence-scene {
+  background-image:
+    url("./animated-backgrounds/under-blanket-rain.webp"), var(--chai-room-motion),
+    var(--chai-gallery-image);
+}
+
+:root[data-tea-presence="on"][data-chai-room-loop="spring-rain"] #tea-presence-scene {
+  background-image:
+    url("./animated-backgrounds/spring-rain-rain.webp"), var(--chai-room-motion),
+    var(--chai-gallery-image);
+}
+
 @media (max-width: 650px) and (orientation: portrait) {
+  :root[data-tea-presence="on"][data-chai-room-loop="under-blanket"] #tea-presence-scene {
+    background-position: 62% center;
+  }
+
   :root[data-tea-presence="on"][data-chai-room-loop="night-haven"] #tea-presence-scene {
     background-position: 69% center;
   }
