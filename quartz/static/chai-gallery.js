@@ -147,7 +147,7 @@
       root.setAttribute("data-chai-room-loop", room)
       root.style.setProperty(
         "--chai-room-motion",
-        `url("${ROOT}animated-backgrounds/${room}-presence.svg?v=3")`,
+        `url("${ROOT}animated-backgrounds/${room}-presence.svg?v=${room === "soft-afternoon" ? 4 : 3}")`,
       )
     } else {
       root.removeAttribute("data-chai-room-loop")
