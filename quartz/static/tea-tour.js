@@ -253,7 +253,10 @@
       else window.teaRequestInstall?.()
     })
     addButton("🫖 Познайомитися з усіма можливостями", start)
-    addButton("Просто побути тут", () => welcome.close())
+    addButton("Просто побути тут", () => {
+      welcome.close()
+      find("#tea-presence-enter")?.click()
+    })
     welcome.addEventListener("close", remember, { once: true })
     document.body.append(welcome)
     welcome.showModal()

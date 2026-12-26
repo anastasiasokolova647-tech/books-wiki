@@ -142,13 +142,14 @@
 
     const room = roomLayers[activeMotionFile]
     const root = document.documentElement
-    root.toggleAttribute("data-chai-room-loop", Boolean(enabled && room))
     if (enabled && room) {
+      root.setAttribute("data-chai-room-loop", room)
       root.style.setProperty(
         "--chai-room-motion",
-        `url("${ROOT}animated-backgrounds/${room}-presence.svg")`,
+        `url("${ROOT}animated-backgrounds/${room}-presence.svg?v=2")`,
       )
     } else {
+      root.removeAttribute("data-chai-room-loop")
       root.style.removeProperty("--chai-room-motion")
     }
 

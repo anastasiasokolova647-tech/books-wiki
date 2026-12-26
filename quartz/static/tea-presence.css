@@ -206,3 +206,9 @@
 :root[data-tea-presence="on"][data-chai-room-loop] #tea-presence-scene {
   background-image: var(--chai-room-motion), var(--chai-gallery-image);
 }
+
+@media (max-width: 650px) and (orientation: portrait) {
+  :root[data-tea-presence="on"][data-chai-room-loop="night-haven"] #tea-presence-scene {
+    background-position: 69% center;
+  }
+}

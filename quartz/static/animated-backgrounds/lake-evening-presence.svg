@@ -6,7 +6,7 @@
 <stop offset="1" stop-color="white" stop-opacity="0"/>
 </radialGradient>
  <radialGradient id="sun">
-<stop stop-color="#ffe3a3" stop-opacity=".36"/>
+<stop stop-color="#ffe3a3" stop-opacity=".46"/>
 <stop offset="1" stop-color="#ffe3a3" stop-opacity="0"/>
 </radialGradient>
  <linearGradient id="fire" x2="0" y2="1">
@@ -28,9 +28,9 @@
 <ellipse cx="350.5" cy="76.5" rx="86.5" ry="19.5" fill="url(#fade)"/>
 </mask>
 </defs>
-<g mask="url(#m15)" opacity=".84">
+<g mask="url(#m15)" opacity=".95">
 <g>
-<animateTransform attributeName="transform" type="translate" values="-2 0;3 0;-2 0" dur="23s" begin="-0.8s" repeatCount="indefinite"/>
+<animateTransform attributeName="transform" type="translate" values="-3.6 0;3.6 0;-3.6 0" dur="23s" begin="-0.8s" repeatCount="indefinite"/>
 <image x="260" y="57" width="181" height="39" preserveAspectRatio="none" href="data:image/webp;base64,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"/>
 </g>
 </g>
@@ -41,256 +41,256 @@
 </clipPath>
 </defs>
 <g clip-path="url(#c16)">
-<path d="M440.2 222.2h5.8" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.31;0" dur="3.49s" begin="-2.49s" repeatCount="indefinite"/>
+<path d="M440.2 222.2h7.9" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.49;0" dur="3.49s" begin="-2.49s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="3.49s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M345.6 235.3h5.0" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.21;0" dur="3.42s" begin="-3.35s" repeatCount="indefinite"/>
+<path d="M345.6 235.3h6.8" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.35;0" dur="3.42s" begin="-3.35s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="3.42s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M347.4 208.4h6.1" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.29;0" dur="2.01s" begin="-0.88s" repeatCount="indefinite"/>
+<path d="M347.4 208.4h8.3" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.47;0" dur="2.01s" begin="-0.88s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="2.01s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M358.8 208.1h5.0" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.19;0" dur="2.30s" begin="-0.05s" repeatCount="indefinite"/>
+<path d="M358.8 208.1h6.9" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.33;0" dur="2.30s" begin="-0.05s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="2.30s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M327.3 159.7h6.6" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.23;0" dur="2.66s" begin="-1.46s" repeatCount="indefinite"/>
+<path d="M327.3 159.7h8.9" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.39;0" dur="2.66s" begin="-1.46s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="2.66s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M406.5 212.1h2.6" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.23;0" dur="3.43s" begin="-1.99s" repeatCount="indefinite"/>
+<path d="M406.5 212.1h3.8" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.39;0" dur="3.43s" begin="-1.99s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="3.43s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M443.5 156.5h2.7" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.24;0" dur="3.67s" begin="-2.97s" repeatCount="indefinite"/>
+<path d="M443.5 156.5h3.9" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.40;0" dur="3.67s" begin="-2.97s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="3.67s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M364.8 197.6h3.9" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.33;0" dur="2.70s" begin="-2.37s" repeatCount="indefinite"/>
+<path d="M364.8 197.6h5.4" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.53;0" dur="2.70s" begin="-2.37s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="2.70s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M363.3 176.5h7.1" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.19;0" dur="3.79s" begin="-2.53s" repeatCount="indefinite"/>
+<path d="M363.3 176.5h9.5" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.34;0" dur="3.79s" begin="-2.53s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="3.79s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M372.7 223.2h6.8" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.26;0" dur="2.01s" begin="-0.51s" repeatCount="indefinite"/>
+<path d="M372.7 223.2h9.2" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.43;0" dur="2.01s" begin="-0.51s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="2.01s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M230.6 184.2h4.2" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.17;0" dur="3.05s" begin="-0.19s" repeatCount="indefinite"/>
+<path d="M230.6 184.2h5.9" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.30;0" dur="3.05s" begin="-0.19s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="3.05s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M302.7 229.2h8.6" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.26;0" dur="2.12s" begin="-0.92s" repeatCount="indefinite"/>
+<path d="M302.7 229.2h11.5" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.43;0" dur="2.12s" begin="-0.92s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="2.12s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M414.8 184.5h6.7" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.27;0" dur="3.80s" begin="-1.84s" repeatCount="indefinite"/>
+<path d="M414.8 184.5h9.1" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.44;0" dur="3.80s" begin="-1.84s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="3.80s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M355.7 211.1h5.1" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.34;0" dur="3.82s" begin="-3.05s" repeatCount="indefinite"/>
+<path d="M355.7 211.1h6.9" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.54;0" dur="3.82s" begin="-3.05s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="3.82s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M221.6 211.8h7.1" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.16;0" dur="3.19s" begin="-2.22s" repeatCount="indefinite"/>
+<path d="M221.6 211.8h9.5" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.29;0" dur="3.19s" begin="-2.22s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="3.19s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M297.6 186.0h2.5" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.30;0" dur="3.63s" begin="-2.03s" repeatCount="indefinite"/>
+<path d="M297.6 186.0h3.6" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.48;0" dur="3.63s" begin="-2.03s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="3.63s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M428.6 155.2h8.0" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.35;0" dur="2.50s" begin="-2.03s" repeatCount="indefinite"/>
+<path d="M428.6 155.2h10.7" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.55;0" dur="2.50s" begin="-2.03s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="2.50s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M344.3 182.4h7.6" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.27;0" dur="3.08s" begin="-0.81s" repeatCount="indefinite"/>
+<path d="M344.3 182.4h10.2" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.43;0" dur="3.08s" begin="-0.81s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="3.08s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M408.8 163.4h6.4" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.28;0" dur="3.75s" begin="-2.43s" repeatCount="indefinite"/>
+<path d="M408.8 163.4h8.6" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.45;0" dur="3.75s" begin="-2.43s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="3.75s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M386.2 234.9h4.9" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.23;0" dur="2.76s" begin="-0.23s" repeatCount="indefinite"/>
+<path d="M386.2 234.9h6.7" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.39;0" dur="2.76s" begin="-0.23s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="2.76s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M251.4 213.4h4.1" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.21;0" dur="3.81s" begin="-1.81s" repeatCount="indefinite"/>
+<path d="M251.4 213.4h5.7" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.36;0" dur="3.81s" begin="-1.81s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="3.81s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M440.1 206.0h3.2" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.29;0" dur="2.98s" begin="-2.24s" repeatCount="indefinite"/>
+<path d="M440.1 206.0h4.6" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.47;0" dur="2.98s" begin="-2.24s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="2.98s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M414.4 175.8h2.6" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.20;0" dur="3.34s" begin="-2.32s" repeatCount="indefinite"/>
+<path d="M414.4 175.8h3.7" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.34;0" dur="3.34s" begin="-2.32s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="3.34s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M318.1 190.8h2.4" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.13;0" dur="3.52s" begin="-0.50s" repeatCount="indefinite"/>
+<path d="M318.1 190.8h3.5" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.26;0" dur="3.52s" begin="-0.50s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="3.52s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M229.8 189.4h7.9" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.27;0" dur="2.16s" begin="-2.12s" repeatCount="indefinite"/>
+<path d="M229.8 189.4h10.5" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.44;0" dur="2.16s" begin="-2.12s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="2.16s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M340.6 188.4h8.4" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.26;0" dur="3.18s" begin="-2.61s" repeatCount="indefinite"/>
+<path d="M340.6 188.4h11.2" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.42;0" dur="3.18s" begin="-2.61s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="3.18s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M423.3 176.9h6.9" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.14;0" dur="2.92s" begin="-2.70s" repeatCount="indefinite"/>
+<path d="M423.3 176.9h9.3" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.26;0" dur="2.92s" begin="-2.70s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="2.92s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M255.1 205.0h6.9" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.32;0" dur="2.50s" begin="-0.25s" repeatCount="indefinite"/>
+<path d="M255.1 205.0h9.3" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.50;0" dur="2.50s" begin="-0.25s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="2.50s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M232.6 178.4h8.9" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.22;0" dur="2.00s" begin="-0.54s" repeatCount="indefinite"/>
+<path d="M232.6 178.4h11.9" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.37;0" dur="2.00s" begin="-0.54s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="2.00s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M430.6 156.0h6.0" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.21;0" dur="3.54s" begin="-1.46s" repeatCount="indefinite"/>
+<path d="M430.6 156.0h8.1" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.35;0" dur="3.54s" begin="-1.46s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="3.54s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M301.1 198.1h3.0" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.17;0" dur="2.41s" begin="-0.57s" repeatCount="indefinite"/>
+<path d="M301.1 198.1h4.3" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.30;0" dur="2.41s" begin="-0.57s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="2.41s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M247.8 231.0h5.1" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.33;0" dur="3.07s" begin="-0.05s" repeatCount="indefinite"/>
+<path d="M247.8 231.0h7.0" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.52;0" dur="3.07s" begin="-0.05s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="3.07s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M399.5 195.7h6.9" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.17;0" dur="2.47s" begin="-1.26s" repeatCount="indefinite"/>
+<path d="M399.5 195.7h9.3" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.31;0" dur="2.47s" begin="-1.26s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="2.47s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M232.7 224.4h5.7" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.33;0" dur="3.87s" begin="-1.42s" repeatCount="indefinite"/>
+<path d="M232.7 224.4h7.7" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.52;0" dur="3.87s" begin="-1.42s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="3.87s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M438.0 236.3h5.8" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.19;0" dur="2.38s" begin="-2.23s" repeatCount="indefinite"/>
+<path d="M438.0 236.3h7.8" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.34;0" dur="2.38s" begin="-2.23s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="2.38s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M374.9 179.0h7.1" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.15;0" dur="3.77s" begin="-2.55s" repeatCount="indefinite"/>
+<path d="M374.9 179.0h9.5" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.27;0" dur="3.77s" begin="-2.55s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="3.77s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M310.4 201.3h8.0" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.31;0" dur="3.10s" begin="-3.00s" repeatCount="indefinite"/>
+<path d="M310.4 201.3h10.7" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.50;0" dur="3.10s" begin="-3.00s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="3.10s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M353.8 163.7h8.4" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.16;0" dur="3.88s" begin="-1.86s" repeatCount="indefinite"/>
+<path d="M353.8 163.7h11.3" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.29;0" dur="3.88s" begin="-1.86s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="3.88s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M307.0 213.4h6.4" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.29;0" dur="2.88s" begin="-1.12s" repeatCount="indefinite"/>
+<path d="M307.0 213.4h8.7" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.47;0" dur="2.88s" begin="-1.12s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="2.88s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M366.8 211.8h6.9" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.16;0" dur="2.78s" begin="-0.58s" repeatCount="indefinite"/>
+<path d="M366.8 211.8h9.4" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.29;0" dur="2.78s" begin="-0.58s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="2.78s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M353.1 221.1h6.2" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.19;0" dur="2.74s" begin="-2.55s" repeatCount="indefinite"/>
+<path d="M353.1 221.1h8.4" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.33;0" dur="2.74s" begin="-2.55s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="2.74s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M375.9 198.3h8.1" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.20;0" dur="3.17s" begin="-0.46s" repeatCount="indefinite"/>
+<path d="M375.9 198.3h10.8" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.35;0" dur="3.17s" begin="-0.46s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="3.17s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M398.6 214.5h7.8" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.16;0" dur="3.37s" begin="-2.42s" repeatCount="indefinite"/>
+<path d="M398.6 214.5h10.4" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.29;0" dur="3.37s" begin="-2.42s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="3.37s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M364.3 182.5h8.1" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.33;0" dur="2.51s" begin="-0.58s" repeatCount="indefinite"/>
+<path d="M364.3 182.5h10.9" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.52;0" dur="2.51s" begin="-0.58s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="2.51s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M332.9 201.4h5.8" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.27;0" dur="3.57s" begin="-2.53s" repeatCount="indefinite"/>
+<path d="M332.9 201.4h7.9" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.44;0" dur="3.57s" begin="-2.53s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="3.57s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M241.3 219.6h2.1" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.17;0" dur="3.46s" begin="-1.91s" repeatCount="indefinite"/>
+<path d="M241.3 219.6h3.1" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.30;0" dur="3.46s" begin="-1.91s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="3.46s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M218.8 185.4h8.6" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.23;0" dur="3.82s" begin="-2.19s" repeatCount="indefinite"/>
+<path d="M218.8 185.4h11.5" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.38;0" dur="3.82s" begin="-2.19s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="3.82s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M218.4 214.9h2.1" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.29;0" dur="2.37s" begin="-1.37s" repeatCount="indefinite"/>
+<path d="M218.4 214.9h3.1" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.47;0" dur="2.37s" begin="-1.37s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="2.37s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M279.5 232.2h6.9" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.27;0" dur="2.20s" begin="-1.46s" repeatCount="indefinite"/>
+<path d="M279.5 232.2h9.4" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.44;0" dur="2.20s" begin="-1.46s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="2.20s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M415.1 232.9h4.5" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.29;0" dur="2.86s" begin="-1.19s" repeatCount="indefinite"/>
+<path d="M415.1 232.9h6.3" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.47;0" dur="2.86s" begin="-1.19s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="2.86s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M371.6 181.8h8.2" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.19;0" dur="2.90s" begin="-2.85s" repeatCount="indefinite"/>
+<path d="M371.6 181.8h11.0" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.34;0" dur="2.90s" begin="-2.85s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="2.90s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M396.2 152.7h5.2" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.21;0" dur="3.58s" begin="-2.16s" repeatCount="indefinite"/>
+<path d="M396.2 152.7h7.2" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.35;0" dur="3.58s" begin="-2.16s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="3.58s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M383.8 231.0h3.8" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.17;0" dur="3.98s" begin="-1.41s" repeatCount="indefinite"/>
+<path d="M383.8 231.0h5.3" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.30;0" dur="3.98s" begin="-1.41s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="3.98s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M350.4 218.9h5.5" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.16;0" dur="2.26s" begin="-0.74s" repeatCount="indefinite"/>
+<path d="M350.4 218.9h7.5" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.29;0" dur="2.26s" begin="-0.74s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="2.26s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M231.8 169.7h2.5" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.24;0" dur="3.30s" begin="-0.74s" repeatCount="indefinite"/>
+<path d="M231.8 169.7h3.7" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.40;0" dur="3.30s" begin="-0.74s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="3.30s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M247.4 242.3h6.8" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.34;0" dur="2.16s" begin="-0.01s" repeatCount="indefinite"/>
+<path d="M247.4 242.3h9.2" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.54;0" dur="2.16s" begin="-0.01s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="2.16s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M300.5 177.9h3.2" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.24;0" dur="2.37s" begin="-1.65s" repeatCount="indefinite"/>
+<path d="M300.5 177.9h4.6" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.40;0" dur="2.37s" begin="-1.65s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="2.37s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M213.8 227.8h2.3" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.16;0" dur="3.92s" begin="-2.41s" repeatCount="indefinite"/>
+<path d="M213.8 227.8h3.4" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.30;0" dur="3.92s" begin="-2.41s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="3.92s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M411.8 194.8h6.6" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.15;0" dur="2.16s" begin="-1.75s" repeatCount="indefinite"/>
+<path d="M411.8 194.8h8.9" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.28;0" dur="2.16s" begin="-1.75s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="2.16s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M238.8 229.1h3.1" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.28;0" dur="2.07s" begin="-0.53s" repeatCount="indefinite"/>
+<path d="M238.8 229.1h4.5" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.46;0" dur="2.07s" begin="-0.53s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="2.07s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M412.9 174.2h6.2" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.24;0" dur="3.43s" begin="-0.67s" repeatCount="indefinite"/>
+<path d="M412.9 174.2h8.4" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.40;0" dur="3.43s" begin="-0.67s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="3.43s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M442.1 160.9h4.9" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.22;0" dur="2.11s" begin="-1.66s" repeatCount="indefinite"/>
+<path d="M442.1 160.9h6.8" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.37;0" dur="2.11s" begin="-1.66s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="2.11s" begin="-0s" repeatCount="indefinite"/>
 </path>
-<path d="M345.3 194.2h6.2" stroke="#ffd1a1" stroke-width=".43" stroke-linecap="round">
-<animate attributeName="opacity" values="0;0.22;0" dur="2.70s" begin="-1.32s" repeatCount="indefinite"/>
+<path d="M345.3 194.2h8.4" stroke="#ffd1a1" stroke-width=".66" stroke-linecap="round">
+<animate attributeName="opacity" values="0;0.37;0" dur="2.70s" begin="-1.32s" repeatCount="indefinite"/>
 <animateTransform attributeName="transform" type="translate" values="-1 0;1 1;2 1" dur="2.70s" begin="-0s" repeatCount="indefinite"/>
 </path>
 </g>
