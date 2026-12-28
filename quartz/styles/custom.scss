@@ -336,6 +336,22 @@ body[data-slug="index"] .article-title {
   }
 }
 
+/* The center has theme padding, which must fit inside its grid track. */
+.page > #quartz-body > .center {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+}
+
+.page > #quartz-body > .center > article {
+  overflow-wrap: anywhere;
+}
+
+/* Keep the former book address and its excerpts accessible by direct link. */
+.explorer li:has(> .folder-container[data-folderpath="поезія-присутності/всесвіт-у-всесвіті/index"]) {
+  display: none;
+}
+
 /* Keep grid tracks and their contents within the available viewport. */
 @media (max-width: 1199px) {
   .page > #quartz-body > .center,
