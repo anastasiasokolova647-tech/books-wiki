@@ -471,3 +471,38 @@ body[data-slug="phrases-catalog"] .center a {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* Keep the collection and its excerpt list readable over changing scenery. */
+body:is(
+    [data-slug="поезія-присутності/9-всесвіт-у-всесвіті/index"],
+    [data-slug="поезія-присутності/9-всесвіт-у-всесвіті/уривки/index"]
+  )
+  .center
+  article {
+  font-size: 1.0625rem;
+  line-height: 1.65;
+
+  a {
+    color: var(--dark);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+}
+
+:root[saved-theme="dark"]
+  body:is(
+    [data-slug="поезія-присутності/9-всесвіт-у-всесвіті/index"],
+    [data-slug="поезія-присутності/9-всесвіт-у-всесвіті/уривки/index"]
+  )
+  .center {
+  background: rgba(6, 15, 28, 0.9) !important;
+}
+
+:root[saved-theme="light"]
+  body:is(
+    [data-slug="поезія-присутності/9-всесвіт-у-всесвіті/index"],
+    [data-slug="поезія-присутності/9-всесвіт-у-всесвіті/уривки/index"]
+  )
+  .center {
+  background: rgba(255, 248, 244, 0.94) !important;
+}
