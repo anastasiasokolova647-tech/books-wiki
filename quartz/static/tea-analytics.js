@@ -85,14 +85,15 @@
     "click",
     (event) => {
       const link = event.target.closest?.("a[href]")
+      if (!link) return
+      if (link.hasAttribute("data-tea-order")) send("order_click", link.dataset.book)
       if (
-        !link ||
         link.hostname !== "t.me" ||
         link.pathname.toLowerCase() !== "/midnight_tea_bookstore_bot"
       )
         return
       const book = new URL(link.href).searchParams.get("start")?.match(/^book_(.+)$/)?.[1]
-      if (book || link.id === "orderBook") send("order_click", book)
+      if (book && !link.hasAttribute("data-tea-order")) send("order_click", book)
       send("telegram_click", book)
     },
     { capture: true },

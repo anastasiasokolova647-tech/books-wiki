@@ -155,7 +155,7 @@
   const mobileTopics = new Set(["Що я відчуваю", "Музичні плейлисти", "Поезія присутності"])
   const targetFor = (step) => step[2]() || (mobileTopics.has(step[0]) ? sidebar() : null)
   const welcomeLinks = [
-    ["📚 Обрати книжку", "static/walk/bookshop.html"],
+    ["Обрати й купити книжку", "static/walk/bookshop.html"],
     ["🌿 Прогулятися світом Чаю опівночі", "static/welcome/"],
     ["🤍 Знайти розраду", "stabilizer/"],
   ]
