@@ -123,7 +123,6 @@
   let activeMotionFile
   let ambientVideo
 
-
   // Coastal terrace: the surf stays in the existing video. Local, feathered
   // layers use the original 1672 × 941 photograph and track object-fit: cover.
   const coastalScene = "chai-gallery/cry/coastal-hideaway.webp"
@@ -185,29 +184,37 @@
         [1511, 571, 155, 223, "flowers", 7.8, -2.9],
         [601, 521, 83, 127, "lamp", 4.8, -1.3],
       ]
-      for(const [x,y,w,h,kind,seconds,delay] of patches){
+      for (const [x, y, w, h, kind, seconds, delay] of patches) {
         const mask = document.createElement("span")
         mask.className = "coastal-patch coastal-" + kind
-        Object.assign(mask.style,{left:x+"px",top:y+"px",width:w+"px",height:h+"px"})
+        Object.assign(mask.style, {
+          left: x + "px",
+          top: y + "px",
+          width: w + "px",
+          height: h + "px",
+        })
         const texture = document.createElement("span")
         texture.className = "coastal-texture"
-        texture.style.backgroundImage = 'url("' + ROOT + coastalScene + '")'
+        texture.style.backgroundImage = `url("${ROOT}${coastalScene}")`
         texture.style.backgroundSize = "1672px 941px"
-        texture.style.backgroundPosition = (24-x)+"px "+(24-y)+"px"
-        texture.style.setProperty("--seconds",seconds+"s")
-        texture.style.setProperty("--delay",delay+"s")
+        texture.style.backgroundPosition = `${24 - x}px ${24 - y}px`
+        texture.style.setProperty("--seconds", seconds + "s")
+        texture.style.setProperty("--delay", delay + "s")
         mask.append(texture)
         coastalFrame.append(mask)
       }
-      for(const [x,y,width,seconds,delay] of [
-        [718,604,13,5.9,-1.1],[730,606,17,7.4,-3.9],[711,611,10,6.8,-5.2],
-        [740,604,12,8.1,-2.2],[722,615,20,7.2,-6.4]
-      ]){
+      for (const [x, y, width, seconds, delay] of [
+        [718, 604, 13, 5.9, -1.1],
+        [730, 606, 17, 7.4, -3.9],
+        [711, 611, 10, 6.8, -5.2],
+        [740, 604, 12, 8.1, -2.2],
+        [722, 615, 20, 7.2, -6.4],
+      ]) {
         const vapor = document.createElement("span")
         vapor.className = "coastal-vapor"
-        Object.assign(vapor.style,{left:x+"px",top:y+"px",width:width+"px"})
-        vapor.style.setProperty("--seconds",seconds+"s")
-        vapor.style.setProperty("--delay",delay+"s")
+        Object.assign(vapor.style, { left: x + "px", top: y + "px", width: width + "px" })
+        vapor.style.setProperty("--seconds", seconds + "s")
+        vapor.style.setProperty("--delay", delay + "s")
         coastalFrame.append(vapor)
       }
       scene.append(coastalOverlay)
