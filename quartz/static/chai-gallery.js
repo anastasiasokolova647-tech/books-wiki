@@ -123,6 +123,104 @@
   let activeMotionFile
   let ambientVideo
 
+
+  // Coastal terrace: the surf stays in the existing video. Local, feathered
+  // layers use the original 1672 × 941 photograph and track object-fit: cover.
+  const coastalScene = "chai-gallery/cry/coastal-hideaway.webp"
+  let coastalOverlay, coastalFrame, coastalObserver
+  const coastalStyle = `
+    #chai-coastal-overlay {position:absolute;inset:0;overflow:hidden;pointer-events:none;isolation:isolate}
+    #chai-coastal-frame {position:absolute;left:50%;top:50%;width:1672px;height:941px;transform-origin:center;pointer-events:none}
+    #chai-coastal-frame .coastal-patch {position:absolute;overflow:hidden;pointer-events:none;mask-image:radial-gradient(ellipse closest-side,#000 21%,#000d 51%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse closest-side,#000 21%,#000d 51%,transparent 100%)}
+    #chai-coastal-frame .coastal-texture {position:absolute;inset:-24px;background-repeat:no-repeat;animation:coastal-cloud-drift var(--seconds) ease-in-out infinite;animation-delay:var(--delay);will-change:transform}
+    #chai-coastal-frame .coastal-flowers .coastal-texture {transform-origin:50% 78%;animation-name:coastal-flower-sway}
+    #chai-coastal-frame .coastal-lamp .coastal-texture {animation-name:coastal-lamp-glow;will-change:filter}
+    #chai-coastal-frame .coastal-vapor {position:absolute;left:718px;top:604px;width:13px;height:58px;border-radius:65% 35% 48% 52%;background:radial-gradient(ellipse at 50% 65%,rgba(240,224,203,.34) 0%,rgba(233,218,201,.15) 32%,rgba(233,218,201,0) 73%);filter:blur(1.1px);transform-origin:50% 100%;opacity:0;animation:coastal-steam-rise var(--seconds) linear infinite;animation-delay:var(--delay);will-change:transform,opacity}
+    #chai-coastal-overlay[data-minimal] .coastal-patch {opacity:.65}
+    #chai-coastal-overlay[data-minimal] .coastal-vapor {animation-duration:10s}
+    @keyframes coastal-cloud-drift {0%,100%{transform:translate(0,0)} 35%{transform:translate(19px,-1px)} 70%{transform:translate(-14px,3px)}}
+    @keyframes coastal-flower-sway {0%,100%{transform:translate(0,0) rotate(0deg)} 29%{transform:translate(3.2px,-1px) rotate(1.25deg)} 61%{transform:translate(-2.7px,.7px) rotate(-.9deg)} 84%{transform:translate(1px,0) rotate(.35deg)}}
+    @keyframes coastal-lamp-glow {0%,100%{filter:brightness(1)} 19%{filter:brightness(1.15)} 37%{filter:brightness(1.03)} 54%{filter:brightness(1.19)} 78%{filter:brightness(1.04)}}
+    @keyframes coastal-steam-rise {0%{opacity:0;transform:translate(0,0) scale(.62,.62) rotate(-12deg)} 18%{opacity:.68} 46%{opacity:.6;transform:translate(9px,-19px) scale(1.1,1.1) rotate(14deg)} 72%{opacity:.25;transform:translate(-8px,-46px) scale(1.65,1.3) rotate(-17deg)} 100%{opacity:0;transform:translate(14px,-76px) scale(2.25,1.5) rotate(8deg)}}
+    @media (prefers-reduced-motion:reduce){#chai-coastal-overlay{display:none!important}}
+  `
+  function layoutCoastal() {
+    if (!coastalFrame || !coastalOverlay) return
+    const box = coastalOverlay.getBoundingClientRect()
+    if (!box.width || !box.height) return
+    const scale = Math.max(box.width / 1672, box.height / 941)
+    coastalFrame.style.transform = "translate(-50%,-50%) scale(" + scale + ")"
+  }
+
+  function syncCoastal(enabled) {
+    const scene = document.getElementById("tea-presence-scene")
+    if (!enabled || activeMotionFile !== coastalScene || !scene) {
+      coastalObserver?.disconnect()
+      coastalObserver = undefined
+      coastalOverlay?.remove()
+      coastalOverlay = coastalFrame = undefined
+      window.removeEventListener("resize", layoutCoastal)
+      return
+    }
+    if (!coastalOverlay || coastalOverlay.parentElement !== scene) {
+      if (!document.getElementById("chai-coastal-style")) {
+        const style = document.createElement("style")
+        style.id = "chai-coastal-style"
+        style.textContent = coastalStyle
+        document.head.appendChild(style)
+      }
+      coastalOverlay = document.createElement("span")
+      coastalOverlay.id = "chai-coastal-overlay"
+      coastalOverlay.setAttribute("aria-hidden", "true")
+      coastalFrame = document.createElement("span")
+      coastalFrame.id = "chai-coastal-frame"
+      coastalOverlay.append(coastalFrame)
+      const patches = [
+        // x, y, width, height, motion, period, phase in the original image
+        [720, 115, 690, 210, "cloud", 34, -8],
+        [615, 240, 817, 123, "cloud", 44, -17],
+        [695, 477, 196, 143, "flowers", 6.9, -1.2],
+        [1033, 531, 314, 110, "flowers", 9.1, -3.8],
+        [371, 126, 105, 320, "flowers", 8.4, -4.4],
+        [1511, 571, 155, 223, "flowers", 7.8, -2.9],
+        [601, 521, 83, 127, "lamp", 4.8, -1.3],
+      ]
+      for(const [x,y,w,h,kind,seconds,delay] of patches){
+        const mask = document.createElement("span")
+        mask.className = "coastal-patch coastal-" + kind
+        Object.assign(mask.style,{left:x+"px",top:y+"px",width:w+"px",height:h+"px"})
+        const texture = document.createElement("span")
+        texture.className = "coastal-texture"
+        texture.style.backgroundImage = 'url("' + ROOT + coastalScene + '")'
+        texture.style.backgroundSize = "1672px 941px"
+        texture.style.backgroundPosition = (24-x)+"px "+(24-y)+"px"
+        texture.style.setProperty("--seconds",seconds+"s")
+        texture.style.setProperty("--delay",delay+"s")
+        mask.append(texture)
+        coastalFrame.append(mask)
+      }
+      for(const [x,y,width,seconds,delay] of [
+        [718,604,13,5.9,-1.1],[730,606,17,7.4,-3.9],[711,611,10,6.8,-5.2],
+        [740,604,12,8.1,-2.2],[722,615,20,7.2,-6.4]
+      ]){
+        const vapor = document.createElement("span")
+        vapor.className = "coastal-vapor"
+        Object.assign(vapor.style,{left:x+"px",top:y+"px",width:width+"px"})
+        vapor.style.setProperty("--seconds",seconds+"s")
+        vapor.style.setProperty("--delay",delay+"s")
+        coastalFrame.append(vapor)
+      }
+      scene.append(coastalOverlay)
+      if ("ResizeObserver" in window) {
+        coastalObserver = new ResizeObserver(layoutCoastal)
+        coastalObserver.observe(scene)
+      }
+      window.addEventListener("resize", layoutCoastal)
+    }
+    coastalOverlay.toggleAttribute("data-minimal", motionMode === "minimal")
+    layoutCoastal()
+  }
+
   function syncAmbientVideo() {
     const file = videoFiles[activeMotionFile]
     const enabled =
@@ -140,6 +238,8 @@
       "data-chai-rain-loop",
       enabled && activeMotionFile === rainScene,
     )
+
+    syncCoastal(enabled)
 
     const room = roomLayers[activeMotionFile]
     const root = document.documentElement
