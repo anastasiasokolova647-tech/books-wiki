@@ -554,6 +554,7 @@
     return h >= 7 && h < 19 ? "day" : "night"
   }
   function apply() {
+    if (!document.body) return
     const candidates = pictures.filter((p) => !p.mood && !p.manual && p.kind === hourMode())
     const today = Math.floor(Date.now() / 86400000)
     const file = auto ? candidates[today % candidates.length].file : selected
@@ -584,7 +585,7 @@
       )
   }
   function mount() {
-    if (document.getElementById("chai-gallery-panel")) return
+    if (!document.body || document.getElementById("chai-gallery-panel")) return
     const panel = document.createElement("details")
     panel.id = "chai-gallery-panel"
     panel.innerHTML = `<summary>🌿 Кімнати й краєвиди <span id="chai-gallery-current"></span></summary>
@@ -681,8 +682,18 @@
     document.body.appendChild(panel)
     apply()
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount)
-  else mount()
+  // Start without waiting for unrelated deferred scripts or external libraries.
+  if (document.body) {
+    mount()
+  } else {
+    const bodyObserver = new MutationObserver(() => {
+      if (!document.body) return
+      bodyObserver.disconnect()
+      mount()
+    })
+    bodyObserver.observe(document.documentElement, { childList: true })
+  }
+  document.addEventListener("DOMContentLoaded", mount, { once: true })
   document.addEventListener("nav", mount)
   setInterval(() => {
     if (auto && !document.hidden) apply()
@@ -693,5 +704,4 @@
     attributes: true,
     attributeFilter: ["saved-theme"],
   })
-  if (document.body) apply()
 })()
