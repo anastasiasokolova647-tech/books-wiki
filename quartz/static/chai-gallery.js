@@ -262,6 +262,44 @@
       original: false,
     },
   ]
+  // Fixed filename order matches the 5 × 7 preview atlas. New scenes fall back to lazy images.
+  const previewOrder = [
+    "chai-gallery/world/mountain-library.png",
+    "chai-gallery/world/arti-field.webp",
+    "chai-gallery/world/open-forest-window.webp",
+    "chai-gallery/world/ocean-gulls.webp",
+    "chai-gallery/world/blue-lake.webp",
+    "chai-gallery/world/cliff-path.webp",
+    "chai-gallery/world/hearth.webp",
+    "chai-gallery/world/garden-bench.webp",
+    "chai-gallery/world/forest-lantern.webp",
+    "chai-gallery/world/winter-tea.webp",
+    "chai-gallery/cry/night-haven.webp",
+    "chai-gallery/cry/under-blanket.webp",
+    "chai-gallery/cry/coastal-hideaway.webp",
+    "chai-gallery/cry/rainy-garden.webp",
+    "chai-gallery/rest/winter-home.webp",
+    "chai-gallery/rest/soft-afternoon.webp",
+    "chai-gallery/rest/lake-evening.webp",
+    "chai-gallery/rest/spring-rain.webp",
+    "chai-opivnochi-bg-2.png",
+    "chai-opivnochi-light.png",
+    "chai-gallery/chai-01.png",
+    "chai-gallery/chai-02.png",
+    "chai-gallery/chai-03.png",
+    "chai-gallery/chai-04.png",
+    "chai-gallery/chai-05.png",
+    "chai-gallery/chai-06.png",
+    "chai-gallery/chai-07.png",
+    "chai-gallery/chai-08.png",
+    "chai-gallery/chai-09.png",
+    "chai-gallery/chai-10.png",
+    "chai-gallery/chai-11.png",
+    "chai-gallery/chai-12.png",
+    "chai-gallery/chai-13.png",
+    "chai-gallery/chai-14.png",
+    "chai-gallery/chai-15.png",
+  ]
   const key = "chai-gallery-choice-v1"
   const autoKey = "chai-gallery-auto-v1"
   const read = (k, fallback) => {
@@ -601,10 +639,20 @@
         b.type = "button"
         b.dataset.chaiPick = p.file
         b.title = [p.title, p.source, p.kind === "day" ? "день" : "ніч"].filter(Boolean).join(" · ")
-        const img = document.createElement("img")
-        img.src = ROOT + p.file
-        img.loading = "lazy"
-        img.alt = p.title
+        const previewIndex = previewOrder.indexOf(p.file)
+        const img = document.createElement(previewIndex >= 0 ? "div" : "img")
+        if (previewIndex >= 0) {
+          img.className = "chai-gallery-thumb"
+          img.setAttribute("aria-hidden", "true")
+          const col = previewIndex % 5
+          const row = Math.floor(previewIndex / 5)
+          img.style.backgroundPosition = `${(col / 4) * 100}% ${(row / 6) * 100}%`
+        } else {
+          img.src = ROOT + p.file
+          img.loading = "lazy"
+          img.decoding = "async"
+          img.alt = p.title
+        }
         const span = document.createElement("span")
         span.textContent = p.title + (p.original ? " ★" : "")
         b.append(img, span)

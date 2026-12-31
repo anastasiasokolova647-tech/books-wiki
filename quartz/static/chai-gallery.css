@@ -290,3 +290,15 @@
   padding: 0 3px 4px;
   overflow-wrap: anywhere;
 }
+
+/* One lightweight atlas, never the full background files, for gallery previews. */
+.chai-gallery-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  background-color: #29353b;
+  background-image: url("./chai-gallery/preview-grid.webp?v=1");
+  background-size: 500% 700%;
+  background-repeat: no-repeat;
+}
