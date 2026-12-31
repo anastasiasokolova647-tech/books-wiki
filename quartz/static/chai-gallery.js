@@ -3,6 +3,7 @@
   window.__chaiGalleryLoaded = true
   const ROOT = "/books-wiki/static/"
   const pictures = [
+    { file: "chai-gallery/world/mountain-library.png", kind: "day", title: "Бібліотека над долиною", place: "library", manual: true, original: false },
     {
       file: "chai-gallery/cry/night-haven.webp",
       kind: "night",
@@ -66,21 +67,21 @@
       original: true,
     },
     { file: "chai-opivnochi-light.png", kind: "day", title: "Оригінальний денний", original: true },
-    { file: "chai-gallery/chai-01.png", kind: "day", title: "Краєвид 01", original: false },
-    { file: "chai-gallery/chai-02.png", kind: "day", title: "Краєвид 02", original: false },
-    { file: "chai-gallery/chai-03.png", kind: "night", title: "Краєвид 03", original: false },
-    { file: "chai-gallery/chai-04.png", kind: "night", title: "Краєвид 04", original: false },
-    { file: "chai-gallery/chai-05.png", kind: "night", title: "Краєвид 05", original: false },
-    { file: "chai-gallery/chai-06.png", kind: "night", title: "Краєвид 06", original: false },
-    { file: "chai-gallery/chai-07.png", kind: "day", title: "Краєвид 07", original: false },
-    { file: "chai-gallery/chai-08.png", kind: "night", title: "Краєвид 08", original: false },
-    { file: "chai-gallery/chai-09.png", kind: "night", title: "Краєвид 09", original: false },
-    { file: "chai-gallery/chai-10.png", kind: "day", title: "Краєвид 10", original: false },
-    { file: "chai-gallery/chai-11.png", kind: "day", title: "Краєвид 11", original: false },
-    { file: "chai-gallery/chai-12.png", kind: "night", title: "Краєвид 12", original: false },
-    { file: "chai-gallery/chai-13.png", kind: "night", title: "Краєвид 13", original: false },
-    { file: "chai-gallery/chai-14.png", kind: "night", title: "Краєвид 14", original: false },
-    { file: "chai-gallery/chai-15.png", kind: "night", title: "Краєвид 15", original: false },
+    { file: "chai-gallery/chai-01.png", kind: "day", title: "Хмари над світом", place: "sky", original: false },
+    { file: "chai-gallery/chai-02.png", kind: "day", title: "Сонячна долина", place: "mountains", original: false },
+    { file: "chai-gallery/chai-03.png", kind: "night", title: "Місячна тиша", place: "lake", original: false },
+    { file: "chai-gallery/chai-04.png", kind: "night", title: "Вечірнє світло в горах", place: "mountains", original: false },
+    { file: "chai-gallery/chai-05.png", kind: "night", title: "Захід сонця над озером", place: "lake", original: false },
+    { file: "chai-gallery/chai-06.png", kind: "night", title: "Золото хмар", place: "sky", original: false },
+    { file: "chai-gallery/chai-07.png", kind: "day", title: "Будиночок біля гірського озера", place: "mountains", original: false },
+    { file: "chai-gallery/chai-08.png", kind: "night", title: "Лісова стежка з ліхтарем", place: "forest", original: false },
+    { file: "chai-gallery/chai-09.png", kind: "night", title: "Зоряне небо", place: "sky", original: false },
+    { file: "chai-gallery/chai-10.png", kind: "day", title: "Луг під горами", place: "mountains", original: false },
+    { file: "chai-gallery/chai-11.png", kind: "day", title: "Струмок у зеленому лісі", place: "forest", original: false },
+    { file: "chai-gallery/chai-12.png", kind: "night", title: "Вечір у квітучій долині", place: "mountains", original: false },
+    { file: "chai-gallery/chai-13.png", kind: "night", title: "Зорі над озером", place: "lake", original: false },
+    { file: "chai-gallery/chai-14.png", kind: "night", title: "Тераса біля нічної води", place: "lake", original: false },
+    { file: "chai-gallery/chai-15.png", kind: "night", title: "Нічний лісовий струмок", place: "forest", original: false },
   ]
   const key = "chai-gallery-choice-v1"
   const autoKey = "chai-gallery-auto-v1"
@@ -336,7 +337,7 @@
     return h >= 7 && h < 19 ? "day" : "night"
   }
   function apply() {
-    const candidates = pictures.filter((p) => !p.mood && p.kind === hourMode())
+    const candidates = pictures.filter((p) => !p.mood && !p.manual && p.kind === hourMode())
     const today = Math.floor(Date.now() / 86400000)
     const file = auto ? candidates[today % candidates.length].file : selected
     document.documentElement.style.setProperty("--chai-gallery-image", `url("${ROOT}${file}")`)
@@ -369,13 +370,13 @@
     if (document.getElementById("chai-gallery-panel")) return
     const panel = document.createElement("details")
     panel.id = "chai-gallery-panel"
-    panel.innerHTML = `<summary>🌿 Фони <span id="chai-gallery-current"></span></summary>
+    panel.innerHTML = `<summary>🌿 Кімнати й краєвиди <span id="chai-gallery-current"></span></summary>
       <div class="chai-gallery-inner"><label class="chai-gallery-switch"><input id="chai-gallery-auto" type="checkbox"> Автоматично змінювати день / ніч (новий краєвид щодня)</label>
       <label class="chai-gallery-switch chai-motion-setting" for="chai-motion-mode">Живий простір
       <select id="chai-motion-mode"><option value="living">Живий простір</option>
       <option value="minimal">Мінімальний рух</option><option value="off">Без анімації</option></select></label>
       <small id="chai-motion-system-note" hidden>Рух призупинено системним налаштуванням.</small>
-      <div class="chai-gallery-grid"></div></div>`
+      <div class="chai-world-groups"></div></div>`
     const motionSelect = panel.querySelector("#chai-motion-mode")
     motionSelect.value = motionMode
     motionSelect.addEventListener("change", () => {
@@ -383,47 +384,60 @@
       save(motionKey, motionMode)
       apply()
     })
-    const grid = panel.querySelector(".chai-gallery-grid")
-    const sections = {
-      cry: "Хочу поплакати",
-      rest: "Хочу тиші і відпочинку",
-      study: "Хочу вчитися й досліджувати",
-      nature: "Хочу побути на природі",
-      sleep: "Хочу спати",
-      support: "Хочу підтримки",
-      classic: "Попередні фони",
-    }
-    let previousGroup = null
-    pictures.forEach((p) => {
-      const group = p.mood || "classic"
-      if (group !== previousGroup) {
-        const heading = document.createElement("h3")
-        heading.textContent = sections[group]
-        heading.style.cssText =
-          "grid-column: 1 / -1; margin: 10px 0 2px; font: 600 14px system-ui, sans-serif; color: #fff0e3;"
-        grid.appendChild(heading)
-        previousGroup = group
-      }
-      const b = document.createElement("button")
-      b.type = "button"
-      b.dataset.chaiPick = p.file
-      b.title = p.title + " · " + (p.kind === "day" ? "день" : "ніч")
-      const img = document.createElement("img")
-      img.src = ROOT + p.file
-      img.loading = "lazy"
-      img.alt = p.title
-      const span = document.createElement("span")
-      span.textContent = p.title + (p.original ? " ★" : "")
-      b.append(img, span)
-      b.addEventListener("click", () => {
-        auto = false
-        selected = p.file
-        save(key, selected)
-        save(autoKey, "off")
-        apply()
+    const groups = panel.querySelector(".chai-world-groups")
+    const sections = [
+      ["library", "Бібліотека"],
+      ["mountains", "Гори й долини"],
+      ["forest", "Ліс і струмки"],
+      ["lake", "Озеро й тераси"],
+      ["sky", "Небо"],
+      ["rest", "Хочу тиші і відпочинку"],
+      ["cry", "Хочу поплакати"],
+      ["classic", "Класична Чайна"],
+    ]
+    const placeOf = (p) => p.mood || p.place || "classic"
+    const activePlace = placeOf(pictures.find((p) => p.file === selected) || pictures[0])
+    for (const [group, title] of sections) {
+      const scenes = pictures.filter((p) => placeOf(p) === group)
+      if (!scenes.length) continue
+      const section = document.createElement("details")
+      section.className = "chai-world-group"
+      section.open = group === activePlace
+      const heading = document.createElement("summary")
+      heading.textContent = title
+      const grid = document.createElement("div")
+      grid.className = "chai-gallery-grid"
+      section.append(heading, grid)
+      section.addEventListener("toggle", () => {
+        if (section.open) {
+          groups.querySelectorAll(".chai-world-group[open]").forEach((other) => {
+            if (other !== section) other.open = false
+          })
+        }
       })
-      grid.appendChild(b)
-    })
+      for (const p of scenes) {
+        const b = document.createElement("button")
+        b.type = "button"
+        b.dataset.chaiPick = p.file
+        b.title = p.title + " · " + (p.kind === "day" ? "день" : "ніч")
+        const img = document.createElement("img")
+        img.src = ROOT + p.file
+        img.loading = "lazy"
+        img.alt = p.title
+        const span = document.createElement("span")
+        span.textContent = p.title + (p.original ? " ★" : "")
+        b.append(img, span)
+        b.addEventListener("click", () => {
+          auto = false
+          selected = p.file
+          save(key, selected)
+          save(autoKey, "off")
+          apply()
+        })
+        grid.appendChild(b)
+      }
+      groups.appendChild(section)
+    }
     panel.querySelector("#chai-gallery-auto").addEventListener("change", (e) => {
       auto = e.target.checked
       save(autoKey, auto ? "on" : "off")

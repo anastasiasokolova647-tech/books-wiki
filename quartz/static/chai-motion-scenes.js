@@ -4,6 +4,11 @@
  * in Minimal mode. Window masks stay inside the glass or the view through it.
  */
 export default {
+  "chai-gallery/world/mountain-library.png": [
+    ["leaves", 0.79, 0.13, 0.13, 0.19],
+    ["cloud", 0.67, 0.26, 0.24, 0.08],
+    ["steam", 0.727, 0.585, 0.025, 0.06],
+  ],
   "chai-opivnochi-bg-2.png": [
     ["reflection", 0.657, 0.653, 0.125, 0.21],
     ["water", 0.501, 0.723, 0.33, 0.2],
