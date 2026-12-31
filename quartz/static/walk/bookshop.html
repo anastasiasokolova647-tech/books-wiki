@@ -112,10 +112,11 @@ function openBook(index,slot){
   order.focus();
 }
 
-for (let row=0;row<6;row++){
+const slotCount=Math.max(books.length,18);
+for (let row=0;row<Math.ceil(slotCount/4);row++){
   const shelf=document.createElement('div');
   shelf.className='shelf';
-  for(let col=0;col<4;col++){
+  for(let col=0;col<4&&row*4+col<slotCount;col++){
     const index=row*4+col, book=books[index];
     const slot=document.createElement(book?'button':'div');
     slot.className='slot';
