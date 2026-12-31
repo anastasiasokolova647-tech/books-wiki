@@ -4,6 +4,48 @@
  * in Minimal mode. Window masks stay inside the glass or the view through it.
  */
 export default {
+  "chai-gallery/world/arti-field.webp": [
+    ["cloud", 0.62, 0.24, 0.31, 0.16],
+    ["leaves", 0.34, 0.1, 0.23, 0.15],
+    ["leaves", 0.27, 0.92, 0.17, 0.1],
+  ],
+  "chai-gallery/world/open-forest-window.webp": [
+    ["leaves", 0.78, 0.24, 0.14, 0.21],
+    ["leaves", 0.67, 0.41, 0.13, 0.15],
+  ],
+  "chai-gallery/world/ocean-gulls.webp": [
+    ["water", 0.64, 0.52, 0.45, 0.12],
+    ["cloud", 0.51, 0.19, 0.43, 0.2],
+    ["leaves", 0.11, 0.76, 0.16, 0.29],
+  ],
+  "chai-gallery/world/blue-lake.webp": [
+    ["water", 0.67, 0.63, 0.36, 0.15],
+    ["leaves", 0.34, 0.085, 0.23, 0.13],
+    ["cloud", 0.62, 0.19, 0.19, 0.08],
+  ],
+  "chai-gallery/world/hearth.webp": [
+    ["flame", 0.592, 0.52, 0.105, 0.15],
+    ["steam", 0.44, 0.608, 0.025, 0.06],
+  ],
+  "chai-gallery/world/garden-bench.webp": [
+    ["leaves", 0.53, 0.1, 0.28, 0.14],
+    ["leaves", 0.89, 0.77, 0.17, 0.21],
+    ["leaves", 0.1, 0.77, 0.13, 0.14],
+  ],
+  "chai-gallery/world/winter-tea.webp": [
+    ["flame", 0.18, 0.74, 0.025, 0.1],
+    ["snow", 0.15, 0.3, 0.15, 0.41],
+  ],
+  "chai-gallery/world/cliff-path.webp": [
+    ["water", 0.43, 0.5, 0.21, 0.1],
+    ["cloud", 0.72, 0.19, 0.31, 0.16],
+    ["leaves", 0.49, 0.045, 0.27, 0.09],
+  ],
+  "chai-gallery/world/forest-lantern.webp": [
+    ["flame", 0.269, 0.398, 0.051, 0.096],
+    ["leaves", 0.44, 0.1, 0.23, 0.15],
+    ["cloud", 0.72, 0.31, 0.16, 0.12],
+  ],
   "chai-gallery/world/mountain-library.png": [
     ["leaves", 0.79, 0.13, 0.13, 0.19],
     ["cloud", 0.67, 0.26, 0.24, 0.08],

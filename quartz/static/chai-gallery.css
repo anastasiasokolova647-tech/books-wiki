@@ -250,11 +250,43 @@
 }
 
 /* A quiet world of rooms: only one collection is expanded at a time. */
-.chai-world-groups { display: grid; gap: 7px; }
-.chai-world-group { border: 1px solid #c7a48c44; border-radius: 12px; background: #ffffff06; }
-#chai-gallery-panel .chai-world-group > summary { padding: 10px 12px; font-size: 13px; font-weight: 600; }
-.chai-world-group[open] > summary { color: #f4c48e; }
-.chai-world-group .chai-gallery-grid { padding: 0 8px 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.chai-world-group .chai-gallery-grid img { height: auto; aspect-ratio: 16 / 9; }
-.chai-world-group .chai-gallery-grid button { line-height: 1.35; }
-.chai-world-group .chai-gallery-grid button:focus-visible { outline: 2px solid #f4c48e; outline-offset: 1px; }
+.chai-world-groups {
+  display: grid;
+  gap: 7px;
+}
+.chai-world-group {
+  border: 1px solid #c7a48c44;
+  border-radius: 12px;
+  background: #ffffff06;
+}
+#chai-gallery-panel .chai-world-group > summary {
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.chai-world-group[open] > summary {
+  color: #f4c48e;
+}
+.chai-world-group .chai-gallery-grid {
+  padding: 0 8px 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.chai-world-group .chai-gallery-grid img {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+.chai-world-group .chai-gallery-grid button {
+  line-height: 1.35;
+}
+.chai-world-group .chai-gallery-grid button:focus-visible {
+  outline: 2px solid #f4c48e;
+  outline-offset: 1px;
+}
+
+.chai-world-source {
+  display: block;
+  font-size: 10px;
+  color: #e6d3be;
+  padding: 0 3px 4px;
+  overflow-wrap: anywhere;
+}

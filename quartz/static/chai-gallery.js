@@ -3,7 +3,96 @@
   window.__chaiGalleryLoaded = true
   const ROOT = "/books-wiki/static/"
   const pictures = [
-    { file: "chai-gallery/world/mountain-library.png", kind: "day", title: "Бібліотека над долиною", place: "library", manual: true, original: false },
+    {
+      file: "chai-gallery/world/mountain-library.png",
+      kind: "day",
+      title: "Бібліотека над долиною",
+      source: "Дівчинка-веселка · мотив бібліотеки",
+      place: "library",
+      manual: true,
+      original: false,
+    },
+    {
+      file: "chai-gallery/world/arti-field.webp",
+      kind: "night",
+      title: "Колода Арті й Хетті",
+      source: "Сад, що слухає · Епілог",
+      place: "garden",
+      manual: true,
+      original: false,
+    },
+    {
+      file: "chai-gallery/world/open-forest-window.webp",
+      kind: "day",
+      title: "Кімната з видом на ліс",
+      source: "Твій рай · Кімната з видом на ліс",
+      place: "forest",
+      manual: true,
+      original: false,
+    },
+    {
+      file: "chai-gallery/world/ocean-gulls.webp",
+      kind: "day",
+      title: "Берег із чайками",
+      source: "Твій рай · Знайомство з океаном",
+      place: "lake",
+      manual: true,
+      original: false,
+    },
+    {
+      file: "chai-gallery/world/blue-lake.webp",
+      kind: "day",
+      title: "Озеро в обіймах мису",
+      source: "Крила надії · Навчи сміятись сонцю у вікні",
+      place: "lake",
+      manual: true,
+      original: false,
+    },
+    {
+      file: "chai-gallery/world/cliff-path.webp",
+      kind: "day",
+      title: "Стежинка у скелях",
+      source: "Ліхтар · Стежинка у скелях",
+      place: "mountains",
+      manual: true,
+      original: false,
+    },
+    {
+      file: "chai-gallery/world/hearth.webp",
+      kind: "night",
+      title: "Приходь грітися біля каміну",
+      source: "Твій рай · Приходь грітися біля каміну",
+      place: "home",
+      manual: true,
+      original: false,
+    },
+    {
+      file: "chai-gallery/world/garden-bench.webp",
+      kind: "day",
+      title: "Лавка в раю",
+      source: "Ліхтар · До зустрічі",
+      place: "garden",
+      manual: true,
+      original: false,
+    },
+    {
+      file: "chai-gallery/world/forest-lantern.webp",
+      kind: "night",
+      title: "Лісова стежинка біля ліхтаря",
+      source: "Ліхтар · Ліхтар",
+      place: "forest",
+      manual: true,
+      original: false,
+    },
+    {
+      file: "chai-gallery/world/winter-tea.webp",
+      kind: "night",
+      title: "Зимовий вечір, теплий плед і чай",
+      source: "Всесвіт у Всесвіті · Зимовий вечір, теплий плед і чай",
+      place: "home",
+      manual: true,
+      original: false,
+    },
     {
       file: "chai-gallery/cry/night-haven.webp",
       kind: "night",
@@ -67,21 +156,111 @@
       original: true,
     },
     { file: "chai-opivnochi-light.png", kind: "day", title: "Оригінальний денний", original: true },
-    { file: "chai-gallery/chai-01.png", kind: "day", title: "Хмари над світом", place: "sky", original: false },
-    { file: "chai-gallery/chai-02.png", kind: "day", title: "Сонячна долина", place: "mountains", original: false },
-    { file: "chai-gallery/chai-03.png", kind: "night", title: "Місячна тиша", place: "lake", original: false },
-    { file: "chai-gallery/chai-04.png", kind: "night", title: "Вечірнє світло в горах", place: "mountains", original: false },
-    { file: "chai-gallery/chai-05.png", kind: "night", title: "Захід сонця над озером", place: "lake", original: false },
-    { file: "chai-gallery/chai-06.png", kind: "night", title: "Золото хмар", place: "sky", original: false },
-    { file: "chai-gallery/chai-07.png", kind: "day", title: "Будиночок біля гірського озера", place: "mountains", original: false },
-    { file: "chai-gallery/chai-08.png", kind: "night", title: "Лісова стежка з ліхтарем", place: "forest", original: false },
-    { file: "chai-gallery/chai-09.png", kind: "night", title: "Зоряне небо", place: "sky", original: false },
-    { file: "chai-gallery/chai-10.png", kind: "day", title: "Луг під горами", place: "mountains", original: false },
-    { file: "chai-gallery/chai-11.png", kind: "day", title: "Струмок у зеленому лісі", place: "forest", original: false },
-    { file: "chai-gallery/chai-12.png", kind: "night", title: "Вечір у квітучій долині", place: "mountains", original: false },
-    { file: "chai-gallery/chai-13.png", kind: "night", title: "Зорі над озером", place: "lake", original: false },
-    { file: "chai-gallery/chai-14.png", kind: "night", title: "Тераса біля нічної води", place: "lake", original: false },
-    { file: "chai-gallery/chai-15.png", kind: "night", title: "Нічний лісовий струмок", place: "forest", original: false },
+    {
+      file: "chai-gallery/chai-01.png",
+      kind: "day",
+      title: "Хмари над світом",
+      place: "sky",
+      original: false,
+    },
+    {
+      file: "chai-gallery/chai-02.png",
+      kind: "day",
+      title: "Сонячна долина",
+      place: "mountains",
+      original: false,
+    },
+    {
+      file: "chai-gallery/chai-03.png",
+      kind: "night",
+      title: "Місячна тиша",
+      place: "lake",
+      original: false,
+    },
+    {
+      file: "chai-gallery/chai-04.png",
+      kind: "night",
+      title: "Вечірнє світло в горах",
+      place: "mountains",
+      original: false,
+    },
+    {
+      file: "chai-gallery/chai-05.png",
+      kind: "night",
+      title: "Захід сонця над озером",
+      place: "lake",
+      original: false,
+    },
+    {
+      file: "chai-gallery/chai-06.png",
+      kind: "night",
+      title: "Золото хмар",
+      place: "sky",
+      original: false,
+    },
+    {
+      file: "chai-gallery/chai-07.png",
+      kind: "day",
+      title: "Будиночок біля гірського озера",
+      place: "mountains",
+      original: false,
+    },
+    {
+      file: "chai-gallery/chai-08.png",
+      kind: "night",
+      title: "Лісова стежка з ліхтарем",
+      place: "forest",
+      original: false,
+    },
+    {
+      file: "chai-gallery/chai-09.png",
+      kind: "night",
+      title: "Зоряне небо",
+      place: "sky",
+      original: false,
+    },
+    {
+      file: "chai-gallery/chai-10.png",
+      kind: "day",
+      title: "Луг під горами",
+      place: "mountains",
+      original: false,
+    },
+    {
+      file: "chai-gallery/chai-11.png",
+      kind: "day",
+      title: "Струмок у зеленому лісі",
+      place: "forest",
+      original: false,
+    },
+    {
+      file: "chai-gallery/chai-12.png",
+      kind: "night",
+      title: "Вечір у квітучій долині",
+      place: "mountains",
+      original: false,
+    },
+    {
+      file: "chai-gallery/chai-13.png",
+      kind: "night",
+      title: "Зорі над озером",
+      place: "lake",
+      original: false,
+    },
+    {
+      file: "chai-gallery/chai-14.png",
+      kind: "night",
+      title: "Тераса біля нічної води",
+      place: "lake",
+      original: false,
+    },
+    {
+      file: "chai-gallery/chai-15.png",
+      kind: "night",
+      title: "Нічний лісовий струмок",
+      place: "forest",
+      original: false,
+    },
   ]
   const key = "chai-gallery-choice-v1"
   const autoKey = "chai-gallery-auto-v1"
@@ -325,7 +504,7 @@
     const revision = ++motionRevision
     const mode = reducedMotion.matches ? "off" : motionMode
     if (!motionModule && mode === "off") return
-    motionModule ??= import("./chai-motion.js?v=6")
+    motionModule ??= import("./chai-motion.js?v=7")
     motionModule
       .then(({ update }) => {
         if (revision === motionRevision) update(file, ROOT + file, mode)
@@ -387,9 +566,11 @@
     const groups = panel.querySelector(".chai-world-groups")
     const sections = [
       ["library", "Бібліотека"],
+      ["home", "Дім і камін"],
+      ["garden", "Сад і галявини"],
       ["mountains", "Гори й долини"],
       ["forest", "Ліс і струмки"],
-      ["lake", "Озеро й тераси"],
+      ["lake", "Море, озера й тераси"],
       ["sky", "Небо"],
       ["rest", "Хочу тиші і відпочинку"],
       ["cry", "Хочу поплакати"],
@@ -419,7 +600,7 @@
         const b = document.createElement("button")
         b.type = "button"
         b.dataset.chaiPick = p.file
-        b.title = p.title + " · " + (p.kind === "day" ? "день" : "ніч")
+        b.title = [p.title, p.source, p.kind === "day" ? "день" : "ніч"].filter(Boolean).join(" · ")
         const img = document.createElement("img")
         img.src = ROOT + p.file
         img.loading = "lazy"
@@ -427,6 +608,12 @@
         const span = document.createElement("span")
         span.textContent = p.title + (p.original ? " ★" : "")
         b.append(img, span)
+        if (p.source) {
+          const source = document.createElement("small")
+          source.className = "chai-world-source"
+          source.textContent = p.source
+          b.append(source)
+        }
         b.addEventListener("click", () => {
           auto = false
           selected = p.file

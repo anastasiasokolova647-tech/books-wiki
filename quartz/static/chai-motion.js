@@ -1,4 +1,4 @@
-import scenes from "./chai-motion-scenes.js?v=5"
+import scenes from "./chai-motion-scenes.js?v=6"
 
 const effects = {
   cloud: { x: 13, y: 1.4, seconds: 23, opacity: 0.79 },
