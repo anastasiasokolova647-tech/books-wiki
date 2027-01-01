@@ -2,11 +2,11 @@
 
 ## Кінотрейлер «Дівчинки-веселки»
 
-<video controls playsinline preload="none" poster="https://anastasiasokolova647-tech.github.io/books-wiki/static/trailers/rainbow-trailer.jpg" src="https://anastasiasokolova647-tech.github.io/books-wiki/static/trailers/rainbow-trailer.mp4" aria-label="Кінотрейлер книжки Дівчинка-веселка" style="display:block;width:100%;max-width:100%;aspect-ratio:16/9;background:#101318;border-radius:12px;">
+<video controls playsinline preload="none" poster="https://anastasiasokolova647-tech.github.io/books-wiki/static/trailers/rainbow-trailer.jpg?v=20270101-2" src="https://anastasiasokolova647-tech.github.io/books-wiki/static/trailers/rainbow-trailer.mp4?v=20270101-2" aria-label="Кінотрейлер книжки Дівчинка-веселка" style="display:block;width:100%;max-width:100%;aspect-ratio:16/9;background:#101318;border-radius:12px;">
   Ваш браузер не підтримує відтворення відео.
 </video>
 
-[Відкрити трейлер окремо](https://anastasiasokolova647-tech.github.io/books-wiki/static/trailers/rainbow-trailer.mp4)
+[Відкрити трейлер окремо](https://anastasiasokolova647-tech.github.io/books-wiki/static/trailers/rainbow-trailer.mp4?v=20270101-2)
 
 
 **- Що робити, якщо побачив, як плаче тато? 
