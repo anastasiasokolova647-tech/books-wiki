@@ -1,5 +1,14 @@
 # Дівчинка-веселка - християнська повість-притча 
 
+## Кінотрейлер «Дівчинки-веселки»
+
+<video controls playsinline preload="none" poster="https://anastasiasokolova647-tech.github.io/books-wiki/static/trailers/rainbow-trailer.jpg" src="https://anastasiasokolova647-tech.github.io/books-wiki/static/trailers/rainbow-trailer.mp4" aria-label="Кінотрейлер книжки Дівчинка-веселка" style="display:block;width:100%;max-width:100%;aspect-ratio:16/9;background:#101318;border-radius:12px;">
+  Ваш браузер не підтримує відтворення відео.
+</video>
+
+[Відкрити трейлер окремо](https://anastasiasokolova647-tech.github.io/books-wiki/static/trailers/rainbow-trailer.mp4)
+
+
 **- Що робити, якщо побачив, як плаче тато? 
 - Як дитині зрозуміти сльози дорослого й залишитися поруч — у книзі «Дівчинка-веселка» Анастасії Соколової.**
 **Замовити **«Дівчинка-веселка»**** **напряму** **можна [тут](https://docs.google.com/forms/d/e/1FAIpQLSfm9lxlmIioZkYh1s7AXKIb_OZnHzHJIEsogp6tHXPt0s39sA/viewform)**
