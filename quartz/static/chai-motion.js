@@ -54,6 +54,86 @@ function mountLayer() {
   layer.style.zIndex = presenceScene() ? "2147483647" : "-1"
 }
 
+// The same continuous canopy movement on browsers without WebGL.
+// SVG has a static base and a feathered local deformation, so the sky and
+// architecture do not slide and no isolated moving circles are needed.
+function makeSvgCanopy(photo, minimal) {
+  if (!document.createElementNS || !CSS.supports("filter", "blur(1px)")) return null
+  const w = photo.naturalWidth
+  const h = photo.naturalHeight
+  const frame = document.createElement("div")
+  frame.style.cssText = "position:absolute;inset:0;overflow:hidden;pointer-events:none"
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg")
+  if (typeof svg.pauseAnimations !== "function") return null
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`)
+  svg.setAttribute("preserveAspectRatio", "none")
+  svg.style.cssText = "position:absolute;display:block;overflow:hidden;pointer-events:none"
+  const period = minimal ? 17 : 11
+  svg.innerHTML = `
+    <defs>
+      <filter id="chai-field-feather" x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur stdDeviation="10"/>
+      </filter>
+      <mask id="chai-field-foliage" maskUnits="userSpaceOnUse"
+        x="0" y="0" width="${w}" height="${h}">
+        <g filter="url(#chai-field-feather)">
+          <g transform="scale(${w / 1000} ${h / 1000})">
+            <path fill="white" d="M 65 -65 H 860 L 860 49 L 710 90 L 690 205
+              L 570 270 L 525 328 L 465 340 L 370 320 L 290 295 L 210 350
+              L 135 405 L 85 370 L 72 265 L 100 112 Z"/>
+            <path fill="none" stroke="black" stroke-width="25" stroke-linecap="round"
+              d="M 53 405 Q 68 210 190 -35 M 110 180 Q 230 105 400 -30"/>
+            <ellipse fill="#777" cx="944" cy="423" rx="68" ry="135"/>
+            <ellipse fill="#777" cx="112" cy="442" rx="43" ry="100"/>
+            <ellipse fill="#666" cx="390" cy="460" rx="41" ry="70"/>
+          </g>
+        </g>
+      </mask>
+      <filter id="chai-field-wind" filterUnits="userSpaceOnUse"
+        x="-50" y="-50" width="${w + 100}" height="${Math.ceil(h * 0.64) + 100}" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency=".006 .011"
+          numOctaves="2" seed="7" result="noise"/>
+        <feOffset in="noise" dx="0" dy="0" result="movingNoise">
+          <animate attributeName="dx" values="-28;22;-12;-28" dur="${period}s" repeatCount="indefinite"/>
+          <animate attributeName="dy" values="0;12;-9;0" dur="${period}s" repeatCount="indefinite"/>
+        </feOffset>
+        <feDisplacementMap in="SourceGraphic" in2="movingNoise"
+          scale="${minimal ? 9 : 23}" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+    <image data-still width="${w}" height="${h}"/>
+    <g mask="url(#chai-field-foliage)">
+      <image data-wind width="${w}" height="${h}" filter="url(#chai-field-wind)"/>
+    </g>
+  `
+  svg.querySelectorAll("image").forEach((image) => image.setAttribute("href", photo.src))
+  frame.append(svg)
+  const shade = document.createElement("div")
+  shade.style.cssText = "position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat"
+  frame.append(shade)
+  return {
+    canvas: frame,
+    layout(box, left, top, width, height, viewportWidth, viewportHeight, scene) {
+      Object.assign(svg.style, {
+        left: `${left}px`,
+        top: `${top}px`,
+        width: `${width}px`,
+        height: `${height}px`,
+      })
+      shade.style.backgroundImage = scene
+        ? "none"
+        : root.getAttribute("saved-theme") === "light"
+          ? "linear-gradient(rgba(255,250,245,.20),rgba(255,250,245,.36))"
+          : "linear-gradient(rgba(6,10,18,.24),rgba(6,10,18,.44))"
+      shade.style.backgroundSize = `${box.width}px ${box.height}px`
+      shade.style.backgroundPosition = `${box.left}px ${box.top}px`
+    },
+    dispose() {
+      svg.pauseAnimations()
+    },
+  }
+}
+
 function makeCanopy(photo, minimal) {
   const canvas = document.createElement("canvas")
   const gl = canvas.getContext("webgl", { alpha: false, antialias: false })
@@ -343,6 +423,13 @@ export function update(file, url, mode) {
       } catch {
         canopy = undefined
       }
+      if (!canopy) {
+        try {
+          canopy = makeSvgCanopy(photo, minimal)
+        } catch {
+          canopy = undefined
+        }
+      }
     }
     if (canopy) {
       const canvas = canopy.canvas
@@ -351,7 +438,11 @@ export function update(file, url, mode) {
         canopy.dispose()
         canopy = undefined
         layer.replaceChildren()
-        regions.forEach((region, index) => addPatch(region, index, minimal))
+        try {
+          canopy = makeSvgCanopy(photo, minimal)
+        } catch {}
+        if (canopy) layer.append(canopy.canvas)
+        else regions.forEach((region, index) => addPatch(region, index, minimal))
         layout()
       }, { once: true })
       layer.append(canvas)
