@@ -542,7 +542,7 @@
     const revision = ++motionRevision
     const mode = reducedMotion.matches ? "off" : motionMode
     if (!motionModule && mode === "off") return
-    motionModule ??= import("./chai-motion.js?v=7")
+    motionModule ??= import("./chai-motion.js?v=8")
     motionModule
       .then(({ update }) => {
         if (revision === motionRevision) update(file, ROOT + file, mode)
@@ -705,3 +705,4 @@
     attributeFilter: ["saved-theme"],
   })
 })()
+
