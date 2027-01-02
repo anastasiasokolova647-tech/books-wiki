@@ -542,7 +542,7 @@
     const revision = ++motionRevision
     const mode = reducedMotion.matches ? "off" : motionMode
     if (!motionModule && mode === "off") return
-    motionModule ??= import("./chai-motion.js?v=9")
+    motionModule ??= import("./chai-motion.js?v=10")
     motionModule
       .then(({ update }) => {
         if (revision === motionRevision) update(file, ROOT + file, mode)
