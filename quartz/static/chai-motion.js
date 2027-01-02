@@ -27,16 +27,18 @@ let patches = []
 let pendingLayout = 0
 let canopy
 const field = "chai-gallery/world/arti-field.webp"
-const fieldFallback = [
-  ["leaves", 0.15, 0.18, 0.17, 0.34],
-  ["leaves", 0.26, 0.12, 0.19, 0.25],
-  ["leaves", 0.39, 0.18, 0.24, 0.29],
-  ["leaves", 0.5, 0.065, 0.25, 0.16],
-  ["leaves", 0.58, 0.15, 0.19, 0.21],
-  ["leaves", 0.7, 0.045, 0.22, 0.12],
-  ["leaves", 0.12, 0.43, 0.1, 0.18],
-  ["leaves", 0.94, 0.43, 0.12, 0.23],
-]
+let leafMaskPromise
+function loadFieldLeafMask() {
+  leafMaskPromise ??= import("./chai-field-leaf-mask.js?v=1").then(({ default: url }) =>
+    new Promise((resolve, reject) => {
+      const mask = new Image()
+      mask.onload = () => resolve(mask)
+      mask.onerror = reject
+      mask.src = url
+    }),
+  )
+  return leafMaskPromise
+}
 
 function presenceScene() {
   return root.getAttribute("data-tea-presence") === "on"
@@ -57,7 +59,7 @@ function mountLayer() {
 // The same continuous canopy movement on browsers without WebGL.
 // SVG has a static base and a feathered local deformation, so the sky and
 // architecture do not slide and no isolated moving circles are needed.
-function makeSvgCanopy(photo, minimal) {
+function makeSvgCanopy(photo, minimal, leafMask) {
   if (!document.createElementNS || !CSS.supports("filter", "blur(1px)")) return null
   const w = photo.naturalWidth
   const h = photo.naturalHeight
@@ -71,23 +73,9 @@ function makeSvgCanopy(photo, minimal) {
   const period = minimal ? 17 : 11
   svg.innerHTML = `
     <defs>
-      <filter id="chai-field-feather" x="-20%" y="-20%" width="140%" height="140%">
-        <feGaussianBlur stdDeviation="10"/>
-      </filter>
-      <mask id="chai-field-foliage" maskUnits="userSpaceOnUse"
+      <mask id="chai-field-foliage" maskUnits="userSpaceOnUse" mask-type="luminance"
         x="0" y="0" width="${w}" height="${h}">
-        <g filter="url(#chai-field-feather)">
-          <g transform="scale(${w / 1000} ${h / 1000})">
-            <path fill="white" d="M 65 -65 H 860 L 860 49 L 710 90 L 690 205
-              L 570 270 L 525 328 L 465 340 L 370 320 L 290 295 L 210 350
-              L 135 405 L 85 370 L 72 265 L 100 112 Z"/>
-            <path fill="none" stroke="black" stroke-width="25" stroke-linecap="round"
-              d="M 53 405 Q 68 210 190 -35 M 110 180 Q 230 105 400 -30"/>
-            <ellipse fill="#777" cx="944" cy="423" rx="68" ry="135"/>
-            <ellipse fill="#777" cx="112" cy="442" rx="43" ry="100"/>
-            <ellipse fill="#666" cx="390" cy="460" rx="41" ry="70"/>
-          </g>
-        </g>
+        <image data-mask width="${w}" height="${h}" preserveAspectRatio="none"/>
       </mask>
       <filter id="chai-field-wind" filterUnits="userSpaceOnUse"
         x="-50" y="-50" width="${w + 100}" height="${Math.ceil(h * 0.64) + 100}" color-interpolation-filters="sRGB">
@@ -106,7 +94,8 @@ function makeSvgCanopy(photo, minimal) {
       <image data-wind width="${w}" height="${h}" filter="url(#chai-field-wind)"/>
     </g>
   `
-  svg.querySelectorAll("image").forEach((image) => image.setAttribute("href", photo.src))
+  svg.querySelectorAll("[data-still], [data-wind]").forEach((image) => image.setAttribute("href", photo.src))
+  svg.querySelector("[data-mask]").setAttribute("href", leafMask.src)
   frame.append(svg)
   const shade = document.createElement("div")
   shade.style.cssText = "position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat"
@@ -134,7 +123,7 @@ function makeSvgCanopy(photo, minimal) {
   }
 }
 
-function makeCanopy(photo, minimal) {
+function makeCanopy(photo, minimal, leafMask) {
   const canvas = document.createElement("canvas")
   const gl = canvas.getContext("webgl", { alpha: false, antialias: false })
   if (!gl) return null
@@ -169,40 +158,24 @@ function makeCanopy(photo, minimal) {
       #endif
       varying vec2 screen;
       uniform sampler2D image;
+      uniform sampler2D leaves;
       uniform vec4 crop;
       uniform vec2 gradientY;
       uniform float time;
       uniform float strength;
       uniform float theme;
-      float oval(vec2 p, vec2 c, vec2 r) {
-        return 1.0 - smoothstep(0.48, 1.0, length((p - c) / r));
-      }
-      float segment(vec2 p, vec2 a, vec2 b) {
-        vec2 d = b - a;
-        return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0.0, 1.0));
-      }
       void main() {
         vec2 p = crop.xy + screen * crop.zw;
-        // A continuous wind field, not independently sliding rectangular copies.
-        // The silhouette follows the whole overhanging canopy.
-        float bottom = mix(0.37, 0.32, smoothstep(0.18, 0.52, p.x));
-        bottom = mix(bottom, 0.22, smoothstep(0.48, 0.68, p.x));
-        bottom = mix(bottom, 0.09, smoothstep(0.67, 0.85, p.x));
-        float crown = (1.0 - smoothstep(bottom - 0.055, bottom + 0.018, p.y))
-          * smoothstep(0.065, 0.155, p.x) * (1.0 - smoothstep(0.81, 0.86, p.x));
-        // The trunk and thick main limbs stay fixed.
-        float anchor = smoothstep(0.016, 0.045, segment(p, vec2(0.065, 0.26), vec2(0.20, 0.0)));
-        anchor *= smoothstep(0.012, 0.038, segment(p, vec2(0.12, 0.14), vec2(0.39, 0.0)));
-        crown *= anchor;
-        float distant = max(oval(p, vec2(0.94, 0.43), vec2(0.105, 0.14)),
-          max(oval(p, vec2(0.12, 0.43), vec2(0.05, 0.12)),
-          oval(p, vec2(0.39, 0.46), vec2(0.048, 0.075))));
-        float amount = max(crown, distant * 0.25) * strength;
+        // A feathered, hand-checked leaf mask excludes the trunk, branches and sky.
+        float leaf = texture2D(leaves, clamp(p, 0.0, 1.0)).r;
+        float amount = leaf * strength;
         float wind = sin(time * 1.22 + p.x * 14.0 + p.y * 8.0);
         float flutter = sin(time * 2.4 - p.x * 64.0 + p.y * 36.0);
         vec2 drift = vec2(0.0042 * wind + 0.0016 * flutter,
           0.0031 * sin(time * 1.17 + p.x * 16.0 - p.y * 10.0) + 0.0011 * flutter);
-        vec3 color = texture2D(image, clamp(p + amount * drift, 0.0, 1.0)).rgb;
+        vec3 still = texture2D(image, clamp(p, 0.0, 1.0)).rgb;
+        vec3 moving = texture2D(image, clamp(p + amount * drift, 0.0, 1.0)).rgb;
+        vec3 color = mix(still, moving, leaf);
         float y = clamp(gradientY.x + screen.y * gradientY.y, 0.0, 1.0);
         if (theme > 1.5) color = mix(color, vec3(1.0, 0.9804, 0.9608), mix(0.20, 0.36, y));
         else if (theme > 0.5) color = mix(color, vec3(0.0235, 0.0392, 0.0706), mix(0.24, 0.44, y));
@@ -229,6 +202,7 @@ function makeCanopy(photo, minimal) {
   const pos = gl.getAttribLocation(program, "pos")
   gl.enableVertexAttribArray(pos)
   gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0)
+  gl.activeTexture(gl.TEXTURE0)
   const texture = gl.createTexture()
   gl.bindTexture(gl.TEXTURE_2D, texture)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
@@ -236,6 +210,16 @@ function makeCanopy(photo, minimal) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, photo)
+  gl.uniform1i(gl.getUniformLocation(program, "image"), 0)
+  gl.activeTexture(gl.TEXTURE1)
+  const leafTexture = gl.createTexture()
+  gl.bindTexture(gl.TEXTURE_2D, leafTexture)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, leafMask)
+  gl.uniform1i(gl.getUniformLocation(program, "leaves"), 1)
   const uniforms = Object.fromEntries(
     ["crop", "gradientY", "time", "strength", "theme"].map((name) => [
       name,
@@ -271,6 +255,7 @@ function makeCanopy(photo, minimal) {
     dispose() {
       cancelAnimationFrame(frame)
       gl.deleteTexture(texture)
+      gl.deleteTexture(leafTexture)
       gl.deleteBuffer(buffer)
       gl.deleteProgram(program)
     },
@@ -409,23 +394,33 @@ export function update(file, url, mode) {
   }
   reset()
   request = { file, url, mode }
-  const regions = file === field ? fieldFallback : scenes[file]
+  const regions = scenes[file]
   if (!supportsMasks || reduced.matches || mode === "off" || !regions || document.hidden) return
   const current = generation
   const photo = new Image()
-  photo.onload = () => {
+  photo.onload = async () => {
     if (generation !== current || document.hidden || reduced.matches) return
+    let leafMask
+    if (file === field) {
+      try {
+        leafMask = await loadFieldLeafMask()
+      } catch {
+        // A still image is preferable to moving the branches.
+        return
+      }
+      if (generation !== current || document.hidden || reduced.matches) return
+    }
     source = { width: photo.naturalWidth, height: photo.naturalHeight }
     const minimal = mode === "minimal"
     if (file === field) {
       try {
-        canopy = makeCanopy(photo, minimal)
+        canopy = makeCanopy(photo, minimal, leafMask)
       } catch {
         canopy = undefined
       }
       if (!canopy) {
         try {
-          canopy = makeSvgCanopy(photo, minimal)
+          canopy = makeSvgCanopy(photo, minimal, leafMask)
         } catch {
           canopy = undefined
         }
@@ -439,15 +434,21 @@ export function update(file, url, mode) {
         canopy = undefined
         layer.replaceChildren()
         try {
-          canopy = makeSvgCanopy(photo, minimal)
+          canopy = makeSvgCanopy(photo, minimal, leafMask)
         } catch {}
         if (canopy) layer.append(canopy.canvas)
-        else regions.forEach((region, index) => addPatch(region, index, minimal))
+        else {
+          reset()
+          return
+        }
         layout()
       }, { once: true })
       layer.append(canvas)
-    } else {
+    } else if (file !== field) {
       regions.forEach((region, index) => addPatch(region, index, minimal))
+    } else {
+      reset()
+      return
     }
     mountLayer()
     layout()
