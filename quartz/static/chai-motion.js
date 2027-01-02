@@ -45,14 +45,13 @@ function presenceScene() {
 }
 
 function mountLayer() {
-  const scene = presenceScene()
-  const parent = scene || document.body
-  if (layer.parentElement !== parent) {
-    if (scene) scene.append(layer)
-    else parent.prepend(layer)
-  }
-  layer.style.position = scene ? "absolute" : "fixed"
-  layer.style.zIndex = scene ? "0" : "-1"
+  // Keep the same canvas mounted: moving a composited canvas into a button
+  // can break painting in installed Chromium apps.
+  if (layer.parentElement !== document.body) document.body.prepend(layer)
+  layer.style.position = "fixed"
+  layer.style.pointerEvents = "none"
+  // Above the fullscreen scene but below its later music controls at the same z-index.
+  layer.style.zIndex = presenceScene() ? "2147483647" : "-1"
 }
 
 function makeCanopy(photo, minimal) {
@@ -178,8 +177,10 @@ function makeCanopy(photo, minimal) {
     canvas,
     layout(box, left, top, width, height, viewportWidth, viewportHeight, scene) {
       const ratio = Math.min(1, 1440 / Math.max(viewportWidth, viewportHeight))
-      canvas.width = Math.max(1, Math.round(viewportWidth * ratio))
-      canvas.height = Math.max(1, Math.round(viewportHeight * ratio))
+      const canvasWidth = Math.max(1, Math.round(viewportWidth * ratio))
+      const canvasHeight = Math.max(1, Math.round(viewportHeight * ratio))
+      if (canvas.width !== canvasWidth) canvas.width = canvasWidth
+      if (canvas.height !== canvasHeight) canvas.height = canvasHeight
       gl.viewport(0, 0, canvas.width, canvas.height)
       gl.uniform4f(uniforms.crop, -left / width, -top / height, viewportWidth / width, viewportHeight / height)
       gl.uniform2f(uniforms.gradientY, -box.top / box.height, viewportHeight / box.height)
@@ -380,7 +381,12 @@ document.addEventListener("visibilitychange", () => {
 reduced.addEventListener("change", resume)
 mobile.addEventListener("change", resume)
 window.addEventListener("resize", queueLayout)
-new MutationObserver(queueLayout).observe(root, {
+new MutationObserver(() => {
+  if (source && !document.hidden) {
+    layout()
+    queueLayout()
+  }
+}).observe(root, {
   attributes: true,
   attributeFilter: ["data-tea-presence"],
 })
